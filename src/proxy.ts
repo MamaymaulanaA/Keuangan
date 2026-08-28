@@ -1,20 +1,46 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { publicSupabaseConfig } from '@/lib/supabase/config'
+import {
+  describeEnvProblems,
+  publicSupabaseConfig,
+  supabaseEnvProblems,
+} from '@/lib/supabase/config'
 
 /**
- * Menyegarkan token sesi pada setiap permintaan, dan menutup seluruh halaman
- * aplikasi dari pengunjung yang belum masuk.
+ * Menyegarkan token sesi pada setiap permintaan, dan mengarahkan pengunjung
+ * yang belum masuk ke /login.
  *
  * Berkas ini adalah konvensi "proxy" Next.js 16, pengganti middleware.
  *
- * Perannya kenyamanan — mengarahkan ke /login lebih awal — bukan pengaman
- * utama. Pengamannya ada di dua tempat lain: setiap halaman memanggil
- * requireProfile(), dan setiap tabel dilindungi Row Level Security.
+ * Perannya kenyamanan, bukan pengaman utama. Pengamannya ada di dua tempat
+ * lain: setiap halaman memanggil requireProfile(), dan setiap tabel dilindungi
+ * Row Level Security.
+ *
+ * Karena itu berkas ini sengaja TIDAK PERNAH melempar. Kode di sini berjalan
+ * sebelum halaman apa pun dirender, sehingga satu error di sini membuat
+ * seluruh situs membalas 500 tanpa keterangan — termasuk halaman login, dan
+ * termasuk halaman yang seharusnya menjelaskan apa yang salah.
  */
-const PUBLIC_PATHS = ['/login', '/auth']
+const PUBLIC_PATHS = ['/login', '/auth', '/api/health']
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Salah konfigurasi dijawab dengan keterangan yang bisa dibaca, bukan 500
+  // kosong. Yang disebut hanya nama variabel dan bentuk yang diharapkan —
+  // tidak ada satu pun nilainya yang ikut ditampilkan.
+  const problems = supabaseEnvProblems()
+  if (problems.length > 0) {
+    // /api/health tetap diteruskan supaya diagnosisnya bisa dibaca sebagai
+    // JSON, bukan hanya sebagai teks di halaman.
+    if (pathname === '/api/health') return NextResponse.next({ request })
+
+    return new NextResponse(describeEnvProblems(problems), {
+      status: 503,
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    })
+  }
+
   let response = NextResponse.next({ request })
 
   const { url: supabaseUrl, key: supabaseKey } = publicSupabaseConfig()
@@ -36,11 +62,17 @@ export async function proxy(request: NextRequest) {
     },
   })
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user = null
+  try {
+    const result = await supabase.auth.getUser()
+    user = result.data.user
+  } catch {
+    // Gangguan jaringan ke Supabase tidak boleh menjatuhkan seluruh situs.
+    // Request diteruskan apa adanya; halamannya sendiri yang memanggil
+    // requireProfile() dan menampilkan kegagalannya dengan layak.
+    return response
+  }
 
-  const { pathname } = request.nextUrl
   const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 
   if (!user && !isPublic) {

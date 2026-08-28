@@ -5,30 +5,68 @@
  * variabel indeks, karena Next.js menanam nilainya saat build dengan cara
  * mencocokkan teks — `process.env[nama]` tidak ikut tertanam dan selalu
  * undefined di browser.
- *
- * Pemeriksaannya dijalankan di dalam fungsi, bukan di tingkat modul: kalau ia
- * melempar saat modul dimuat, build ikut gagal dan pesannya tenggelam di log
- * bundler. Di dalam fungsi, kegagalannya muncul saat request dengan kalimat
- * yang menyebut apa yang kurang.
  */
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const rawKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 
-export function publicSupabaseConfig(): { url: string; key: string } {
-  const missing = [
-    !url && 'NEXT_PUBLIC_SUPABASE_URL',
-    !publishableKey && 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-  ].filter(Boolean)
+/**
+ * Tanda kutip dan spasi ikut tersalin saat nilai ditempel ke dashboard.
+ * Membersihkannya di sini jauh lebih murah daripada menelusuri kenapa
+ * seluruh halaman membalas 500 karena URL-nya berakhiran newline.
+ */
+function clean(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined
+  const trimmed = value.trim().replace(/^["']|["']$/g, '')
+  return trimmed === '' ? undefined : trimmed
+}
 
-  if (missing.length > 0) {
-    throw new Error(
-      `Konfigurasi Supabase belum lengkap: ${missing.join(' dan ')} kosong. ` +
-        'Isi di Vercel > Settings > Environment Variables untuk environment ' +
-        'Production, lalu Redeploy. Variabel berawalan NEXT_PUBLIC_ ditanam ke ' +
-        'dalam hasil build, sehingga menambahkannya saja tidak cukup — build ' +
-        'harus diulang agar nilainya ikut terbawa.',
-    )
+const url = clean(rawUrl)
+const key = clean(rawKey)
+
+export type EnvProblem = { name: string; problem: string }
+
+/**
+ * Memeriksa konfigurasi tanpa melempar, supaya pemanggil bisa memilih sendiri
+ * cara menyampaikan kegagalan — proxy membalas 503 yang bisa dibaca, bukan
+ * melempar dan menghasilkan 500 tanpa keterangan apa pun.
+ */
+export function supabaseEnvProblems(): EnvProblem[] {
+  const problems: EnvProblem[] = []
+
+  if (!url) {
+    problems.push({ name: 'NEXT_PUBLIC_SUPABASE_URL', problem: 'kosong' })
+  } else if (!/^https:\/\/[^\s/]+\.supabase\.co\/?$/.test(url)) {
+    problems.push({
+      name: 'NEXT_PUBLIC_SUPABASE_URL',
+      problem: 'bukan URL project Supabase (harus https://xxxx.supabase.co, tanpa path)',
+    })
   }
 
-  return { url: url!, key: publishableKey! }
+  if (!key) {
+    problems.push({ name: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', problem: 'kosong' })
+  } else if (!/^(sb_publishable_|eyJ)/.test(key)) {
+    problems.push({
+      name: 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+      problem: 'bukan publishable key (harus diawali sb_publishable_ atau eyJ)',
+    })
+  }
+
+  return problems
+}
+
+export function describeEnvProblems(problems: EnvProblem[]): string {
+  return (
+    `Konfigurasi Supabase belum benar:\n` +
+    problems.map((p) => `  - ${p.name}: ${p.problem}`).join('\n') +
+    '\n\nIsi di Vercel > Settings > Environment Variables dengan environment ' +
+    'Production tercentang, lalu Redeploy.\n' +
+    'Variabel berawalan NEXT_PUBLIC_ ditanam ke dalam hasil build, jadi ' +
+    'menambahkannya saja tidak cukup — build harus diulang.'
+  )
+}
+
+export function publicSupabaseConfig(): { url: string; key: string } {
+  const problems = supabaseEnvProblems()
+  if (problems.length > 0) throw new Error(describeEnvProblems(problems))
+  return { url: url!, key: key! }
 }
