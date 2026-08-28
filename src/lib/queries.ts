@@ -224,19 +224,16 @@ export async function getCategories(): Promise<Category[]> {
   return (data ?? []) as Category[]
 }
 
-/** Tahun-tahun yang benar-benar ada isinya, untuk mengisi dropdown filter. */
+/**
+ * Tahun-tahun yang benar-benar ada isinya, untuk mengisi dropdown filter.
+ * Nilai uniknya dicari Postgres, bukan dengan menarik seluruh baris transaksi
+ * lalu menyaringnya di JavaScript.
+ */
 export async function getAvailableYears(): Promise<string[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('transactions')
-    .select('period_month')
-    .is('archived_at', null)
-    .order('period_month', { ascending: false })
+  const { data, error } = await supabase.rpc('available_years')
   if (error) fail('Daftar tahun', error.message)
-
-  const years = new Set<string>()
-  for (const row of data ?? []) years.add(String(row.period_month).slice(0, 4))
-  return [...years].sort().reverse()
+  return ((data ?? []) as { year: string }[]).map((r) => r.year)
 }
 
 export async function getAuditLogs(page = 1, perPage = 25): Promise<{

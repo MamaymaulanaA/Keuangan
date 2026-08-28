@@ -13,6 +13,7 @@ import {
 import { MonthlyChart } from '@/components/charts/monthly-chart'
 import { BarList } from '@/components/charts/bar-list'
 import { EmptyState } from '@/components/ui/empty-state'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { StatCard } from '@/components/ui/stat-card'
 import { formatDate, formatIDR, formatMonth, formatNumber } from '@/lib/format'
 import {
@@ -149,7 +150,7 @@ export default async function DashboardPage() {
               <div className={styles.unpaidList}>
                 {unpaid.map((m) => (
                   <div key={m.member_id} className={styles.unpaidItem}>
-                    <span className="status-dot" />
+                    <MemberAvatar seed={m.member_code} name={m.member_name} size={26} />
                     <span className={styles.unpaidName}>{m.member_name}</span>
                     <span className="text-caption">{m.member_code}</span>
                   </div>

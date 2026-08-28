@@ -539,6 +539,13 @@ h3 { font-size: var(--fs-h3); }
 }
 .avatar-sm { width: 28px; height: 28px; font-size: var(--fs-micro); }
 
+/* Avatar bergambar: SVG-nya mengisi penuh lingkaran, tanpa celah di tepi. */
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .status-dot { width: 8px; height: 8px; border-radius: var(--r-pill); flex-shrink: 0; background: var(--n-400); }
 .status-dot.is-on { background: var(--in); }
 

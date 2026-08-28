@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { signOut } from '@/app/login/actions'
-import { initials } from '@/lib/format'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { Profile } from '@/lib/types'
 import styles from './shell.module.css'
 
@@ -146,7 +146,7 @@ export function AppShell({
                 aria-haspopup="true"
                 onClick={() => setMenuOpen((v) => !v)}
               >
-                <span className="avatar avatar-sm">{initials(profile.full_name)}</span>
+                <MemberAvatar seed={profile.username} name={profile.full_name} size={28} />
                 <span className={styles.userMeta}>
                   <span className={styles.userName}>{profile.full_name}</span>
                   <span className={styles.userRole}>
@@ -162,7 +162,7 @@ export function AppShell({
               {menuOpen ? (
                 <div className={styles.userPanel}>
                   <div className={styles.userPanelHead}>
-                    <span className="avatar">{initials(profile.full_name)}</span>
+                    <MemberAvatar seed={profile.username} name={profile.full_name} size={32} />
                     <span className={styles.userPanelId}>
                       <strong>{profile.full_name}</strong>
                       <small>@{profile.username}</small>

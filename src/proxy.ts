@@ -21,7 +21,7 @@ import {
  * seluruh situs membalas 500 tanpa keterangan — termasuk halaman login, dan
  * termasuk halaman yang seharusnya menjelaskan apa yang salah.
  */
-const PUBLIC_PATHS = ['/login', '/auth', '/api/health']
+const PUBLIC_PATHS = ['/login', '/auth', '/api/health', '/api/avatar']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

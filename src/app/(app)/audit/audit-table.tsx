@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Eye } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
-import { formatDateTime, initials } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { AuditLog } from '@/lib/types'
 import styles from './audit.module.css'
 
@@ -66,7 +67,7 @@ export function AuditTable({ rows }: { rows: AuditLog[] }) {
                   </td>
                   <td>
                     <span className={styles.actor}>
-                      <span className="avatar avatar-sm">{initials(log.actor_name)}</span>
+                      <MemberAvatar seed={log.actor_name} name={log.actor_name} size={26} />
                       {log.actor_name}
                     </span>
                   </td>

@@ -4,7 +4,8 @@ import { useState, useTransition } from 'react'
 import { LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
-import { formatDate, formatIDR, formatNumber, initials } from '@/lib/format'
+import { formatDate, formatIDR, formatNumber } from '@/lib/format'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { Member, MemberContribution, Position } from '@/lib/types'
 import { removeMember } from './actions'
 import { MemberDialog } from './member-dialog'
@@ -73,7 +74,7 @@ export function MemberManager({
                   <tr key={m.id}>
                     <td className="cell-strong">
                       <span className={styles.person}>
-                        <span className="avatar avatar-sm">{initials(m.full_name)}</span>
+                        <MemberAvatar seed={m.code} name={m.full_name} size={32} />
                         <span className={styles.personText}>
                           <span>{m.full_name}</span>
                           <span className="text-caption">{m.code}</span>
