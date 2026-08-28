@@ -446,56 +446,66 @@ h3 { font-size: var(--fs-h3); }
 }
 
 /* ===============================================================
-   6b. Segmented control — tinggi mengikuti kontrol lain
+   6b. Pilihan dua arah — dua tombol terpisah
 
-   Pola ini datang dari design system rujukan dan sengaja dipakai apa adanya.
-   Sebelumnya pilihan Jenis transaksi memakai kotak buatan sendiri: yang aktif
-   berlatar hijau, bergaris hijau, DAN bercincin biru 2px dari :focus-within —
-   tiga warna sekaligus pada satu kontrol, dan tebalnya berbeda dari kontrol
-   lain di form yang sama.
+   Bukan segmented control yang menyatu: keduanya kotak berdiri sendiri dengan
+   garisnya masing-masing, karena keduanya memang dua pilihan berbeda, bukan
+   dua sisi dari satu saklar.
 
-   Di sini yang aktif hanya berupa pil putih di atas alas netral. Wadahnya
-   bergaris 1px seperti field dan tombol, sehingga tebalnya seragam.
+   Tebal garis SELALU 1px, baik saat aktif maupun tidak — yang berubah hanya
+   warnanya. Itu sebabnya tidak ada pergeseran tata letak saat pilihan
+   berpindah, dan tebalnya sama dengan field serta tombol di sekitarnya.
+
+   Biru untuk pemasukan, merah untuk pengeluaran: di sini warna memang menandai
+   arah uang, bukan sekadar mana yang sedang terpilih.
    =============================================================== */
-.segmented {
-  display: flex;
-  align-items: center;
-  height: var(--h-control);
-  padding: 3px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r);
+.choice-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
 }
 
-.segmented-item {
-  display: inline-flex;
+.choice {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  flex: 1;
-  height: 100%;
-  min-width: 30px;
+  height: var(--h-control);
   padding: 0 var(--sp-2);
-  white-space: nowrap;
-  border-radius: var(--r-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   color: var(--text-muted);
+  white-space: nowrap;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.segmented-item:hover { color: var(--text-heading); }
-
-.segmented-item.active {
-  background: var(--bg-surface);
-  color: var(--text-heading);
-  box-shadow: var(--sh-card);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
-/* Fokus keyboard tetap terlihat walau radio aslinya disembunyikan, tetapi
-   sebagai garis tipis di sekeliling wadahnya — bukan cincin tebal yang
-   menumpuk di atas pil aktif. */
-.segmented:focus-within { border-color: var(--brand); }
+.choice:hover { border-color: var(--n-300); color: var(--text-heading); }
+
+.choice-in.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.choice-out.active {
+  border-color: var(--out);
+  background: var(--out-soft);
+  color: var(--out);
+}
+
+/* Cincin fokus hanya untuk keyboard, dan berupa outline di LUAR kotak —
+   sehingga ia tidak pernah menambah tebal garis atau menggeser apa pun.
+   :focus-within dulu dipakai di sini dan ikut menyala saat diklik mouse,
+   membuat tombol aktif terlihat bergaris tebal. */
+.choice:has(:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
 
 /* ===============================================================
    7. Badge
@@ -694,6 +704,13 @@ h3 { font-size: var(--fs-h3); }
   gap: var(--sp-4);
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
+
+/* Anak grid secara bawaan tidak boleh menyempit di bawah lebar isinya. Sebuah
+   tabel lebar di dalamnya karena itu memaksa seluruh grid melebar melewati
+   layar — persis yang membuat halaman Laporan bisa digeser ke samping di
+   ponsel. min-width: 0 mengizinkan mereka menyempit seperti yang diharapkan. */
+.grid > *,
+.stat-grid > * { min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: var(--sp-4); }
 .row { display: flex; align-items: center; gap: var(--sp-3); }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }

@@ -92,12 +92,12 @@ export function TransactionDialog({
 
         <div className="field">
           <span className="field-label">Jenis</span>
-          {/* Pola segmented dari design system: yang aktif berupa pil putih di
-              atas alas netral, wadahnya bergaris 1px seperti field lain. Warna
-              hijau dan merah tetap ada, tetapi hanya pada ikonnya — di sanalah
-              ia berarti arah uang, bukan sekadar penanda mana yang terpilih. */}
-          <div className="segmented">
-            <label className={`segmented-item ${type === 'pemasukan' ? 'active' : ''}`}>
+          {/* Dua kotak berdiri sendiri, masing-masing bergaris 1px. Yang
+              berubah saat terpilih hanya warna garis dan latarnya, bukan
+              tebalnya — sehingga tidak ada pergeseran tata letak, dan tebalnya
+              sama dengan field di sekitarnya. */}
+          <div className="choice-group">
+            <label className={`choice choice-in ${type === 'pemasukan' ? 'active' : ''}`}>
               <input
                 type="radio"
                 name="type"
@@ -106,13 +106,10 @@ export function TransactionDialog({
                 onChange={() => setType('pemasukan')}
                 className="sr-only"
               />
-              <ArrowDownLeft
-                size={15}
-                color={type === 'pemasukan' ? 'var(--in)' : 'currentColor'}
-              />
+              <ArrowDownLeft size={15} />
               Pemasukan
             </label>
-            <label className={`segmented-item ${type === 'pengeluaran' ? 'active' : ''}`}>
+            <label className={`choice choice-out ${type === 'pengeluaran' ? 'active' : ''}`}>
               <input
                 type="radio"
                 name="type"
@@ -121,10 +118,7 @@ export function TransactionDialog({
                 onChange={() => setType('pengeluaran')}
                 className="sr-only"
               />
-              <ArrowUpRight
-                size={15}
-                color={type === 'pengeluaran' ? 'var(--out)' : 'currentColor'}
-              />
+              <ArrowUpRight size={15} />
               Pengeluaran
             </label>
           </div>

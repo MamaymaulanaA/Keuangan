@@ -116,7 +116,7 @@ export default async function LaporanPage({
               <MonthlyChart data={series} />
             </div>
 
-            <div className="table-wrap">
+            <div className="table-wrap as-cards">
               <table className="table">
                 <thead>
                   <tr>
@@ -131,20 +131,32 @@ export default async function LaporanPage({
                   {monthly.map((m) => (
                     <tr key={m.month}>
                       <td className="cell-strong">{formatMonth(m.month)}</td>
-                      <td className="cell-num amount-in">{formatIDR(m.income)}</td>
-                      <td className="cell-num amount-out">
+                      <td data-label="Pemasukan" className="cell-num amount-in">
+                        {formatIDR(m.income)}
+                      </td>
+                      <td data-label="Pengeluaran" className="cell-num amount-out">
                         {m.expense === 0 ? <span className="text-muted">—</span> : formatIDR(m.expense)}
                       </td>
-                      <td className="cell-num">{formatIDR(m.income - m.expense)}</td>
-                      <td className="cell-num">{formatIDR(m.running)}</td>
+                      <td data-label="Selisih" className="cell-num">
+                        {formatIDR(m.income - m.expense)}
+                      </td>
+                      <td data-label="Saldo berjalan" className="cell-num">
+                        {formatIDR(m.running)}
+                      </td>
                     </tr>
                   ))}
                   <tr className={styles.totalRow}>
-                    <td>Total</td>
-                    <td className="cell-num">{formatIDR(summary.total_income)}</td>
-                    <td className="cell-num">{formatIDR(summary.total_expense)}</td>
-                    <td className="cell-num">{formatIDR(summary.balance)}</td>
-                    <td className="cell-num">{formatIDR(summary.balance)}</td>
+                    <td className="cell-strong">Total</td>
+                    <td data-label="Pemasukan" className="cell-num">
+                      {formatIDR(summary.total_income)}
+                    </td>
+                    <td data-label="Pengeluaran" className="cell-num">
+                      {formatIDR(summary.total_expense)}
+                    </td>
+                    <td data-label="Selisih" className="cell-num">{formatIDR(summary.balance)}</td>
+                    <td data-label="Saldo berjalan" className="cell-num">
+                      {formatIDR(summary.balance)}
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -194,8 +206,8 @@ export default async function LaporanPage({
           {contributors.length === 0 ? (
             <EmptyState compact title="Belum ada setoran pada periode ini" />
           ) : (
-            <div className="table-wrap">
-              <table className="table" style={{ minWidth: 460 }}>
+            <div className="table-wrap as-cards">
+              <table className="table">
                 <thead>
                   <tr>
                     <th>Anggota</th>
@@ -208,9 +220,9 @@ export default async function LaporanPage({
                   {contributors.map((c) => (
                     <tr key={c.member_id}>
                       <td className="cell-strong">{c.member_name}</td>
-                      <td className="cell-num">{formatNumber(c.tx_count)}</td>
-                      <td className="cell-num amount-in">{formatIDR(c.total)}</td>
-                      <td>{formatDate(c.last_paid)}</td>
+                      <td data-label="Setoran" className="cell-num">{formatNumber(c.tx_count)}</td>
+                      <td data-label="Total" className="cell-num amount-in">{formatIDR(c.total)}</td>
+                      <td data-label="Terakhir">{formatDate(c.last_paid)}</td>
                     </tr>
                   ))}
                 </tbody>
