@@ -1,9 +1,3 @@
-.stats {
-  display: grid;
-  gap: var(--sp-4);
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-}
-
 /* Kolom kanan sengaja lebih sempit dan tetap: kartu ringkasan di dalamnya
    berisi daftar pendek, sementara grafik yang butuh ruang ada di kiri. */
 .split {

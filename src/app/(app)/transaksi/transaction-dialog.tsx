@@ -6,6 +6,7 @@ import { Modal } from '@/components/ui/modal'
 import { todayInJakarta } from '@/lib/format'
 import type { Category, Member, Transaction } from '@/lib/types'
 import { IDLE, saveTransaction, type ActionState } from './actions'
+import { MemberPicker } from './member-picker'
 import styles from './transaksi.module.css'
 
 /**
@@ -90,8 +91,12 @@ export function TransactionDialog({
 
         <div className="field">
           <span className="field-label">Jenis</span>
-          <div className={styles.typeToggle}>
-            <label className={`${styles.typeOption} ${type === 'pemasukan' ? styles.typeIn : ''}`}>
+          {/* Pola segmented dari design system: yang aktif berupa pil putih di
+              atas alas netral, wadahnya bergaris 1px seperti field lain. Warna
+              hijau dan merah tetap ada, tetapi hanya pada ikonnya — di sanalah
+              ia berarti arah uang, bukan sekadar penanda mana yang terpilih. */}
+          <div className="segmented">
+            <label className={`segmented-item ${type === 'pemasukan' ? 'active' : ''}`}>
               <input
                 type="radio"
                 name="type"
@@ -100,10 +105,13 @@ export function TransactionDialog({
                 onChange={() => setType('pemasukan')}
                 className="sr-only"
               />
-              <ArrowDownLeft size={16} />
+              <ArrowDownLeft
+                size={15}
+                color={type === 'pemasukan' ? 'var(--in)' : 'currentColor'}
+              />
               Pemasukan
             </label>
-            <label className={`${styles.typeOption} ${type === 'pengeluaran' ? styles.typeOut : ''}`}>
+            <label className={`segmented-item ${type === 'pengeluaran' ? 'active' : ''}`}>
               <input
                 type="radio"
                 name="type"
@@ -112,7 +120,10 @@ export function TransactionDialog({
                 onChange={() => setType('pengeluaran')}
                 className="sr-only"
               />
-              <ArrowUpRight size={16} />
+              <ArrowUpRight
+                size={15}
+                color={type === 'pengeluaran' ? 'var(--out)' : 'currentColor'}
+              />
               Pengeluaran
             </label>
           </div>
@@ -151,23 +162,12 @@ export function TransactionDialog({
 
         {type === 'pemasukan' ? (
           <div className="field">
-            <label className="field-label" htmlFor="member_id">
-              Anggota
-            </label>
-            <select
-              id="member_id"
+            <span className="field-label">Anggota</span>
+            <MemberPicker
+              members={selectableMembers}
               name="member_id"
-              className="select"
-              defaultValue={transaction?.member_id ?? ''}
-              required
-            >
-              <option value="">Pilih anggota</option>
-              {selectableMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.full_name} · {m.code}
-                </option>
-              ))}
-            </select>
+              defaultValue={transaction?.member_id}
+            />
           </div>
         ) : null}
 

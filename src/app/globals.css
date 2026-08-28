@@ -446,6 +446,58 @@ h3 { font-size: var(--fs-h3); }
 }
 
 /* ===============================================================
+   6b. Segmented control — tinggi mengikuti kontrol lain
+
+   Pola ini datang dari design system rujukan dan sengaja dipakai apa adanya.
+   Sebelumnya pilihan Jenis transaksi memakai kotak buatan sendiri: yang aktif
+   berlatar hijau, bergaris hijau, DAN bercincin biru 2px dari :focus-within —
+   tiga warna sekaligus pada satu kontrol, dan tebalnya berbeda dari kontrol
+   lain di form yang sama.
+
+   Di sini yang aktif hanya berupa pil putih di atas alas netral. Wadahnya
+   bergaris 1px seperti field dan tombol, sehingga tebalnya seragam.
+   =============================================================== */
+.segmented {
+  display: flex;
+  align-items: center;
+  height: var(--h-control);
+  padding: 3px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+}
+
+.segmented-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  flex: 1;
+  height: 100%;
+  min-width: 30px;
+  padding: 0 var(--sp-2);
+  white-space: nowrap;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.segmented-item:hover { color: var(--text-heading); }
+
+.segmented-item.active {
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  box-shadow: var(--sh-card);
+}
+
+/* Fokus keyboard tetap terlihat walau radio aslinya disembunyikan, tetapi
+   sebagai garis tipis di sekeliling wadahnya — bukan cincin tebal yang
+   menumpuk di atas pil aktif. */
+.segmented:focus-within { border-color: var(--brand); }
+
+/* ===============================================================
    7. Badge
    =============================================================== */
 .badge {
@@ -634,6 +686,14 @@ h3 { font-size: var(--fs-h3); }
 .page-head h1 { margin-bottom: 2px; }
 
 .grid { display: grid; gap: var(--sp-4); }
+
+/* Sebaris kartu ringkasan. Satu definisi untuk Dashboard, Transaksi, dan
+   Laporan — sebelumnya tiga salinan yang identik di tiga modul berbeda. */
+.stat-grid {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
 .stack { display: flex; flex-direction: column; gap: var(--sp-4); }
 .row { display: flex; align-items: center; gap: var(--sp-3); }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }

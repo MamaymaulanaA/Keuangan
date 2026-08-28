@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { ArrowDownLeft, ArrowUpRight, Receipt, Wallet } from 'lucide-react'
 import { Pagination } from '@/components/ui/pagination'
+import { StatCard } from '@/components/ui/stat-card'
 import { formatIDR, formatNumber } from '@/lib/format'
 import { requireProfile } from '@/lib/session'
 import {
@@ -14,7 +16,6 @@ import type { TxType } from '@/lib/types'
 import { AddTransactionButton } from './add-transaction-button'
 import { TransactionFilters as FilterBar } from './filters'
 import { TransactionTable } from './transaction-table'
-import styles from './transaksi.module.css'
 
 export const metadata: Metadata = { title: 'Transaksi' }
 
@@ -84,6 +85,37 @@ export default async function TransaksiPage({
         {canEdit ? <AddTransactionButton members={members} categories={categories} /> : null}
       </div>
 
+      {/* Angka-angka ini mengikuti seluruh hasil saringan, bukan hanya baris
+          yang muat di halaman yang sedang dibuka — dihitung Postgres lewat RPC.
+          Bentuknya dibuat sama persis dengan kartu di Dashboard. */}
+      <div className="stat-grid">
+        <StatCard
+          label="Pemasukan"
+          value={formatIDR(summary.total_income)}
+          icon={ArrowDownLeft}
+          tone="tone-in"
+        />
+        <StatCard
+          label="Pengeluaran"
+          value={formatIDR(summary.total_expense)}
+          icon={ArrowUpRight}
+          tone="tone-out"
+        />
+        <StatCard
+          label="Selisih"
+          value={formatIDR(summary.balance)}
+          icon={Wallet}
+          tone="tone-brand"
+        />
+        <StatCard
+          label="Jumlah transaksi"
+          value={formatNumber(summary.tx_count)}
+          hint={filtered ? 'sesuai saringan' : 'seluruh catatan'}
+          icon={Receipt}
+          tone="tone-sky"
+        />
+      </div>
+
       <section className="card">
         <FilterBar
           categories={categories}
@@ -97,31 +129,6 @@ export default async function TransaksiPage({
             archived: sp.arsip,
           }}
         />
-
-        {/* Angka di bawah adalah total seluruh hasil saringan, bukan total
-            halaman yang sedang dibuka — dihitung Postgres lewat RPC. */}
-        <div className={styles.resultSummary}>
-          <span className={styles.resultItem}>
-            <span className={styles.resultLabel}>Pemasukan</span>
-            <span className={`${styles.resultValue} amount-in`}>
-              {formatIDR(summary.total_income)}
-            </span>
-          </span>
-          <span className={styles.resultItem}>
-            <span className={styles.resultLabel}>Pengeluaran</span>
-            <span className={`${styles.resultValue} amount-out`}>
-              {formatIDR(summary.total_expense)}
-            </span>
-          </span>
-          <span className={styles.resultItem}>
-            <span className={styles.resultLabel}>Selisih</span>
-            <span className={styles.resultValue}>{formatIDR(summary.balance)}</span>
-          </span>
-          <span className={styles.resultItem}>
-            <span className={styles.resultLabel}>Jumlah transaksi</span>
-            <span className={styles.resultValue}>{formatNumber(summary.tx_count)}</span>
-          </span>
-        </div>
 
         <TransactionTable
           rows={result.rows}

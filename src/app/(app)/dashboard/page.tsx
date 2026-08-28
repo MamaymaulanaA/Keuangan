@@ -60,7 +60,7 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div className={styles.stats}>
+      <div className="stat-grid">
         <StatCard
           label="Saldo kas"
           value={formatIDR(summary.balance)}

@@ -74,7 +74,7 @@ export default async function LaporanPage({
         </div>
       </div>
 
-      <div className={styles.stats}>
+      <div className="stat-grid">
         <StatCard
           label="Saldo kas"
           value={formatIDR(summary.balance)}
