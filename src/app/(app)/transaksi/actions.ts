@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/session'
+import type { ActionState } from '@/lib/action-state'
 import { MoneyError, parseAmountInput, toMonthStart } from '@/lib/money'
 
 /**
@@ -15,10 +16,6 @@ import { MoneyError, parseAmountInput, toMonthStart } from '@/lib/money'
  * benar-benar menegakkan aturan adalah yang di Postgres — ia tetap berlaku
  * walaupun seseorang memanggil API-nya langsung, di luar aplikasi ini.
  */
-
-export type ActionState = { error: string | null; ok: boolean }
-
-export const IDLE: ActionState = { error: null, ok: false }
 
 const dateString = z
   .string()

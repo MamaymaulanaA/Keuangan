@@ -5,7 +5,8 @@ import { ArrowDownLeft, ArrowUpRight, LoaderCircle, TriangleAlert } from 'lucide
 import { Modal } from '@/components/ui/modal'
 import { todayInJakarta } from '@/lib/format'
 import type { Category, Member, Transaction } from '@/lib/types'
-import { IDLE, saveTransaction, type ActionState } from './actions'
+import { saveTransaction } from './actions'
+import { IDLE, type ActionState } from '@/lib/action-state'
 import { MemberPicker } from './member-picker'
 import styles from './transaksi.module.css'
 

@@ -4,9 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/session'
-
-export type ActionState = { error: string | null; ok: boolean }
-export const IDLE: ActionState = { error: null, ok: false }
+import type { ActionState } from '@/lib/action-state'
 
 const createSchema = z.object({
   name: z.string().trim().min(2, 'Nama kategori minimal 2 huruf.').max(80, 'Nama terlalu panjang.'),

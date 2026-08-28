@@ -3,7 +3,8 @@
 import { useActionState, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { AlertCircle, Eye, EyeOff, LoaderCircle, Lock, User } from 'lucide-react'
-import { signIn, type LoginState } from './actions'
+import { signIn } from './actions'
+import { LOGIN_IDLE, type LoginState } from '@/lib/action-state'
 import styles from './login.module.css'
 
 function SubmitButton() {
@@ -23,7 +24,7 @@ function SubmitButton() {
 }
 
 export function LoginForm({ next }: { next?: string }) {
-  const [state, formAction] = useActionState<LoginState, FormData>(signIn, { error: null })
+  const [state, formAction] = useActionState<LoginState, FormData>(signIn, LOGIN_IDLE)
   const [visible, setVisible] = useState(false)
 
   return (

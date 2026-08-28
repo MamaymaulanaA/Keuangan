@@ -4,7 +4,8 @@ import { useActionState, useEffect } from 'react'
 import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import type { Category } from '@/lib/types'
-import { IDLE, saveCategory, type ActionState } from './actions'
+import { saveCategory } from './actions'
+import { IDLE, type ActionState } from '@/lib/action-state'
 import styles from './kategori.module.css'
 
 /**

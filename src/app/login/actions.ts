@@ -5,14 +5,13 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { emailFor } from '@/lib/auth-email'
+import type { LoginState } from '@/lib/action-state'
 
 const schema = z.object({
   identifier: z.string().trim().min(1, 'Username wajib diisi.'),
   password: z.string().min(1, 'Password wajib diisi.'),
   next: z.string().optional(),
 })
-
-export type LoginState = { error: string | null }
 
 export async function signIn(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const parsed = schema.safeParse({

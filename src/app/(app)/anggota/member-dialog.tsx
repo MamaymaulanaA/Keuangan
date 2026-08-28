@@ -5,7 +5,8 @@ import { LoaderCircle, TriangleAlert } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { todayInJakarta } from '@/lib/format'
 import type { Member, Position } from '@/lib/types'
-import { IDLE, saveMember, type ActionState } from './actions'
+import { saveMember } from './actions'
+import { IDLE, type ActionState } from '@/lib/action-state'
 import styles from './anggota.module.css'
 
 /**

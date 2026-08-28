@@ -4,9 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requireAdmin } from '@/lib/session'
-
-export type ActionState = { error: string | null; ok: boolean }
-export const IDLE: ActionState = { error: null, ok: false }
+import type { ActionState } from '@/lib/action-state'
 
 const schema = z.object({
   id: z.string().uuid().optional(),
