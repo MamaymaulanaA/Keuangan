@@ -23,6 +23,9 @@ next-env.d.ts
 # sumber data lama (berisi data pribadi anggota, bukan untuk repo publik)
 /data/
 
+# berkas impor Environment Variables ke Vercel — berisi kunci asli
+/vercel.env
+
 # hasil rekonsiliasi & laporan lokal
 /reports/
 

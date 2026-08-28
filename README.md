@@ -109,11 +109,44 @@ tetap tidak bisa mengubah catatan keuangan.
 ## Deploy ke Vercel
 
 1. Import repository ini di Vercel.
-2. Isi Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`,
-   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-   `SUPABASE_DB_URL` dan `EXCEL_PATH` tidak perlu — keduanya hanya dipakai
-   script di mesin lokal.
+2. Isi Environment Variables (lihat tabel di bawah), pastikan environment
+   **Production** tercentang.
 3. Deploy. Migrasi dan import dijalankan dari mesin lokal, bukan saat build.
+
+### Environment Variables di Vercel
+
+Hanya tiga, dan tipenya sengaja dibedakan:
+
+| Key | Type | Alasan |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Config | Ikut tertanam di bundel browser, jadi memang tidak rahasia. |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Config | Sama — dan seluruh aksesnya dibatasi Row Level Security. |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Secret** | Membypass RLS. Hanya ini yang benar-benar rahasia. |
+
+Menandai yang `NEXT_PUBLIC_` sebagai Secret tidak menambah keamanan apa pun —
+nilainya tetap terkirim ke browser — tetapi membuatnya tidak bisa dibaca lagi
+di dashboard saat suatu hari perlu dicocokkan.
+
+`SUPABASE_DB_URL` dan `EXCEL_PATH` **jangan** dimasukkan. Keduanya hanya
+dipakai script di mesin lokal, dan `SUPABASE_DB_URL` memuat password database.
+
+Setelah menyimpan, **Redeploy**. Variabel berawalan `NEXT_PUBLIC_` ditanam ke
+dalam hasil build, sehingga menambahkannya tanpa build ulang tidak mengubah
+apa pun.
+
+### Memastikan konfigurasinya benar
+
+Buka `https://<domain>/api/health`. Endpoint itu melaporkan ada/tidaknya tiap
+variabel dan hasil panggilan nyata ke Supabase — tanpa pernah menampilkan
+nilainya:
+
+```json
+{"ok":true,"env":{"NEXT_PUBLIC_SUPABASE_URL":{"ok":true,"detail":"terisi dan bentuknya benar"}},
+ "supabase":{"ok":true,"detail":"HTTP 200"}}
+```
+
+Kalau konfigurasinya belum benar, seluruh halaman membalas 503 berisi nama
+variabel yang bermasalah — bukan "Internal Server Error" tanpa keterangan.
 
 `vercel.json` mengunci Framework Preset ke `nextjs`. Tanpa itu, project yang
 presetnya terlanjur ter-set "Other" akan mencari folder `public/` dan gagal
