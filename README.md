@@ -13,7 +13,7 @@ Bila sebuah bagian tampil kosong, memang belum ada datanya.
 | --- | --- | --- |
 | Framework | Next.js 16 (App Router) + React 19 | Server Component membuat wewenang diperiksa di server, bukan di browser. Target deploy Vercel. |
 | Bahasa | TypeScript (strict, `noUncheckedIndexedAccess`) | |
-| Database | Supabase (PostgreSQL 14) | Row Level Security dan RPC memindahkan aturan keamanan ke database. |
+| Database | Supabase (PostgreSQL 17) | Row Level Security dan RPC memindahkan aturan keamanan ke database. |
 | Gaya | CSS asli + CSS Modules | Meneruskan design token Apeiron Portal apa adanya. |
 | Ikon | lucide-react | Sama dengan aplikasi rujukan. |
 | Grafik | HTML + CSS buatan sendiri | Tinggi batang mengikuti wadah sementara ukuran huruf tetap, sehingga terbaca di layar kecil. |
