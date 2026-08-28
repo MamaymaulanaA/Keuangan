@@ -108,10 +108,24 @@ tetap tidak bisa mengubah catatan keuangan.
 
 ## Deploy ke Vercel
 
-1. Import repository ini di Vercel (framework Next.js terdeteksi sendiri).
+1. Import repository ini di Vercel.
 2. Isi Environment Variables: `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+   `SUPABASE_DB_URL` dan `EXCEL_PATH` tidak perlu — keduanya hanya dipakai
+   script di mesin lokal.
 3. Deploy. Migrasi dan import dijalankan dari mesin lokal, bukan saat build.
+
+`vercel.json` mengunci Framework Preset ke `nextjs`. Tanpa itu, project yang
+presetnya terlanjur ter-set "Other" akan mencari folder `public/` dan gagal
+dengan *No Output Directory named "public" found*.
+
+Kalau error itu tetap muncul, berarti ada override di dashboard yang menang
+atas berkas ini: Project Settings > Build & Development Settings > matikan
+override pada **Output Directory**, lalu Redeploy.
+
+Jangan membuat folder `public/` kosong untuk menghilangkan error itu. Errornya
+memang hilang, tetapi yang ter-deploy jadi situs statis kosong — seluruh
+halaman dan server action-nya tidak ikut.
 
 ## Login
 
