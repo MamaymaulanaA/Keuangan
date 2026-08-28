@@ -30,8 +30,8 @@ npm run dev
 
 | Nama | Dipakai di | Boleh terekspos ke browser |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | klien & server | ya |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | klien & server | ya — seluruh aksesnya tunduk RLS |
+| `NEXT_PUBLIC_SUPABASE_URL` | server | ya, aman bila terekspos |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | server | ya, aman bila terekspos — aksesnya tunduk RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | server saja | **tidak** |
 | `SUPABASE_DB_URL` | script migrasi lokal | **tidak** — tidak perlu di Vercel |
 | `EXCEL_PATH` | script import lokal | tidak perlu di Vercel |
@@ -43,6 +43,13 @@ didaftarkan sebagai Environment Variables di Vercel.
 lewat `src/lib/supabase/admin.ts`, yang ditandai `server-only` — mengimpornya
 dari komponen klien membuat build gagal, bukan diam-diam mengirimnya ke
 browser.
+
+Awalan `NEXT_PUBLIC_` dipertahankan agar nama variabelnya tidak perlu diganti
+di Vercel, tetapi saat ini **tidak ada satu pun kredensial Supabase yang sampai
+ke browser**. Seluruh akses database terjadi di Server Component dan Server
+Action; tidak ada komponen klien yang memanggil Supabase. Diperiksa dengan
+memindai HTML dan sepuluh chunk JavaScript halaman login di produksi: nol
+kemunculan untuk service role, password database, maupun publishable key.
 
 ## Perintah
 
