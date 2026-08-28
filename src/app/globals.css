@@ -597,13 +597,19 @@ h3 { font-size: var(--fs-h3); }
 @media (max-width: 899px) {
   .table-wrap.as-cards { overflow-x: visible; }
 
-  .as-cards .table { min-width: 0; }
+  /* Tabelnya ikut menjadi blok. Membiarkannya display:table sementara baris
+     dan selnya sudah blok menghasilkan dua model tata letak yang bertabrakan. */
+  .as-cards .table { display: block; min-width: 0; }
 
   .as-cards thead { display: none; }
 
+  /* TANPA width: 100%. Baris kartu punya margin kiri-kanan; lebar penuh
+     ditambah margin membuatnya 32px lebih lebar dari wadahnya, dan tepi
+     kanannya terpotong. Elemen blok sudah mengisi ruang yang tersisa
+     dengan sendirinya. */
   .as-cards tbody,
   .as-cards tr,
-  .as-cards td { display: block; width: 100%; }
+  .as-cards td { display: block; }
 
   .as-cards tbody tr {
     margin: var(--sp-4);

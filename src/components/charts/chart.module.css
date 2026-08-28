@@ -79,15 +79,17 @@
   padding-left: 56px;
 }
 
+/* Label sumbu dibiarkan membungkus, bukan dipotong dengan elipsis. "Apr 26"
+   yang menjadi "Apr …" kehilangan justru bagian yang dicari pembaca; dipecah
+   menjadi dua baris, ia tetap terbaca utuh di layar sempit. */
 .axisLabel {
   flex: 1;
   min-width: 0;
   text-align: center;
   font-size: var(--fs-micro);
+  line-height: 1.25;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .legend {
