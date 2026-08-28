@@ -88,6 +88,19 @@ export type MemberContribution = {
   last_paid: string | null
 }
 
+/** Rekap iuran anggota untuk sebuah rentang periode, dipakai laporan. */
+export type MemberContributionPeriod = {
+  member_id: string
+  member_code: string
+  member_name: string
+  position_name: string
+  status: MemberStatus
+  total: string
+  tx_count: number
+  months_paid: string[]
+  last_paid: string | null
+}
+
 export type AuditLog = {
   id: number
   actor_id: string | null

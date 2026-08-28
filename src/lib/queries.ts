@@ -8,6 +8,7 @@ import type {
   FinanceSummary,
   Member,
   MemberContribution,
+  MemberContributionPeriod,
   MemberStatus,
   MonthlyPoint,
   Position,
@@ -70,6 +71,65 @@ export async function getMemberContributions(
   })
   if (error) fail('Rekap anggota', error.message)
   return (data ?? []) as MemberContribution[]
+}
+
+/* -------------------------------------------------------------------------
+ * Agregasi untuk laporan.
+ *
+ * Menyaring memakai PERIODE (bulan yang dibayar), bukan tanggal setor. Iuran
+ * Juli yang dibayar pada 14 Juni adalah iuran Juli; dengan penyaringan tanggal
+ * setor ia akan hilang dari laporan Juli dan muncul di Juni.
+ * ---------------------------------------------------------------------- */
+
+/** Rentang periode laporan, dalam bentuk bulan (YYYY-MM). */
+export type PeriodRange = { from?: string; to?: string }
+
+/** "2026-07" menjadi "2026-07-01"; RPC-nya sendiri membulatkan ke awal bulan. */
+function monthParam(month?: string): string | null {
+  return month && /^\d{4}-\d{2}$/.test(month) ? `${month}-01` : null
+}
+
+export async function getPeriodSummary(range: PeriodRange = {}): Promise<FinanceSummary> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('finance_summary_period', {
+    p_from: monthParam(range.from),
+    p_to: monthParam(range.to),
+  })
+  if (error) fail('Ringkasan periode', error.message)
+  const row = (Array.isArray(data) ? data[0] : data) as FinanceSummary | undefined
+  return row ?? { total_income: '0', total_expense: '0', balance: '0', tx_count: 0 }
+}
+
+export async function getCategoryBreakdownPeriod(
+  range: PeriodRange = {},
+): Promise<CategoryBreakdown[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('category_breakdown_period', {
+    p_from: monthParam(range.from),
+    p_to: monthParam(range.to),
+  })
+  if (error) fail('Rekap kategori', error.message)
+  return (data ?? []) as CategoryBreakdown[]
+}
+
+export async function getMemberContributionsPeriod(
+  range: PeriodRange = {},
+): Promise<MemberContributionPeriod[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('member_contributions_period', {
+    p_from: monthParam(range.from),
+    p_to: monthParam(range.to),
+  })
+  if (error) fail('Rekap anggota', error.message)
+  return (data ?? []) as MemberContributionPeriod[]
+}
+
+/** Bulan-bulan yang benar-benar ada isinya, untuk mengisi pilihan periode. */
+export async function getAvailableMonths(): Promise<string[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('available_months')
+  if (error) fail('Daftar bulan', error.message)
+  return ((data ?? []) as { month: string }[]).map((r) => r.month)
 }
 
 const TX_SELECT =

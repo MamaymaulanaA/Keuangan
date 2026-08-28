@@ -22,6 +22,20 @@ async function main() {
 
   await client.connect()
 
+  // Koneksi SELALU ditutup, termasuk saat sebuah migration gagal. Tanpa ini,
+  // soketnya tetap terbuka sehingga proses tidak pernah keluar — dan karena
+  // output yang diarahkan ke berkas baru ter-flush saat proses berakhir,
+  // pesan errornya tidak pernah terlihat sama sekali. Yang tampak hanyalah
+  // perintah yang menggantung tanpa keterangan apa pun.
+  try {
+    await applyAll(client)
+  } finally {
+    await client.end()
+  }
+}
+
+async function applyAll(client: Client) {
+
   await client.query(`
     create table if not exists public.schema_migrations (
       name       text primary key,

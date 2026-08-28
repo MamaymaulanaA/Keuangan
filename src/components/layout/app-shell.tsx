@@ -76,7 +76,7 @@ export function AppShell({
         <div className={styles.overlay} onClick={() => setNavOpen(false)} aria-hidden />
       ) : null}
 
-      <aside className={`${styles.sidebar} ${navOpen ? styles.sidebarOpen : ''}`}>
+      <aside className={`${styles.sidebar} ${navOpen ? styles.sidebarOpen : ''} no-print`}>
         <div className={styles.brand}>
           <span className={styles.brandMark}>
             <Wallet size={17} strokeWidth={2} />
@@ -127,7 +127,7 @@ export function AppShell({
       </aside>
 
       <div className={styles.main}>
-        <header className={styles.topbar}>
+        <header className={`${styles.topbar} no-print`}>
           <button
             className={styles.burger}
             type="button"
@@ -188,7 +188,7 @@ export function AppShell({
 
         <div className={styles.scroll}>
           <main className={styles.content}>{children}</main>
-          <footer className={styles.footer}>
+          <footer className={`${styles.footer} no-print`}>
             © {new Date().getFullYear()} Pemuda JL Gede · Waktu ditampilkan dalam WIB
           </footer>
         </div>

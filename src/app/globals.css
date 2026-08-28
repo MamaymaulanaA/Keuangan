@@ -808,24 +808,21 @@ h3 { font-size: var(--fs-h3); }
 
 /* ===============================================================
    12. Cetak
-   Kerangka aplikasi tidak ikut tercetak; yang tersisa hanya isinya.
+
+   Yang tercetak bukan tampilan layar yang dipaksa masuk kertas, melainkan
+   dokumen tersendiri: elemen ber-kelas .print-only muncul hanya saat mencetak,
+   dan seluruh kerangka aplikasi disembunyikan lewat .no-print.
+
+   Aturan lama di sini menyembunyikan setiap <header> dan <footer> tanpa pandang
+   bulu — yang berarti kop dan blok tanda tangan laporan ikut hilang.
    =============================================================== */
+.print-only { display: none; }
+
 @media print {
-  body { background: #fff; }
+  html, body { background: #fff; }
 
-  aside,
-  header,
-  footer,
-  .btn {
-    display: none !important;
-  }
+  .no-print,
+  .screen-only { display: none !important; }
 
-  .card {
-    border-color: #d0d5dd;
-    box-shadow: none;
-    break-inside: avoid;
-  }
-
-  .table-wrap { overflow: visible; }
-  .table { min-width: 0; }
+  .print-only { display: block !important; }
 }
