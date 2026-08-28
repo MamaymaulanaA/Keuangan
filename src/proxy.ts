@@ -30,6 +30,11 @@ import { hasSessionCookie, resolveUserId } from '@/lib/supabase/claims'
  * TIDAK ada di sini, sehingga tetap meminta login seperti sebelumnya.
  */
 const PUBLIC_PATHS = [
+  // Halaman depan hanya meneruskan ke /dashboard. Tanpa dicantumkan di sini,
+  // tamu justru dilempar ke /login sebelum sempat diteruskan.
+  // Pencocokannya persis: '/'.startsWith('//') tidak pernah benar, jadi ini
+  // membuka halaman depan saja, bukan seluruh situs.
+  '/',
   '/login',
   '/auth',
   '/api/health',
