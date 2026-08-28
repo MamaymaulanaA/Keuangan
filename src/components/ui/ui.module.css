@@ -1,0 +1,184 @@
+/* ---------------- Kartu ringkasan ---------------- */
+/* Kartunya putih dan bergaris netral seperti kartu lain. SATU-SATUNYA bagian
+   berwarna adalah chip ikon; mewarnai seluruh latar membuat empat kartu
+   sebaris terbaca sebagai hiasan tanpa alasan. */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r);
+  background: var(--tone-bg, var(--n-100));
+  color: var(--tone-fg, var(--n-600));
+}
+
+.statText { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+
+/* Satu ukuran untuk semua nilai, apa pun isinya — supaya kartu sebaris
+   terlihat seragam. */
+.statValue {
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--text-heading);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.statLabel {
+  margin-top: 2px;
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-body);
+  line-height: var(--lh-snug);
+}
+
+.statHint { margin-top: 2px; font-size: var(--fs-caption); color: var(--text-muted); }
+
+/* ---------------- Empty state ---------------- */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-10) var(--sp-5);
+  text-align: center;
+}
+.emptyCompact { padding: var(--sp-6) var(--sp-5); }
+
+.emptyMark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--sp-3);
+  color: var(--n-400);
+}
+.emptyBg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--n-200); }
+
+.emptyTitle { font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text-heading); }
+.emptyDesc {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  line-height: var(--lh-snug);
+  max-width: 44ch;
+}
+.emptyAction { margin-top: var(--sp-4); }
+
+/* ---------------- Paginasi ---------------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding: var(--sp-4) var(--sp-5);
+  border-top: 1px solid var(--border);
+}
+
+.pagerInfo { font-size: var(--fs-caption); color: var(--text-muted); }
+.pagerInfo strong { color: var(--text-heading); font-weight: var(--fw-semibold); }
+
+.pagerControls { display: flex; align-items: center; gap: var(--sp-1); }
+
+.pagerBtn {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-semibold);
+  color: var(--text-body);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.pagerBtn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-heading); }
+.pagerBtnActive { background: var(--brand); color: #fff; }
+.pagerBtnActive:hover { background: var(--brand-hover); color: #fff; }
+.pagerBtn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pagerGap { opacity: 1; color: var(--text-faint); cursor: default; }
+
+/* ---------------- Modal ---------------- */
+.modalRoot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: var(--bg-overlay);
+  backdrop-filter: blur(3px);
+  animation: fade-in var(--dur) var(--ease);
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 2 * var(--sp-8));
+  background: var(--bg-surface);
+  border-radius: var(--r);
+  box-shadow: var(--sh-pop);
+  overflow: hidden;
+  animation: rise var(--dur) var(--ease);
+}
+
+.modalSm { max-width: 420px; }
+.modalMd { max-width: 560px; }
+.modalLg { max-width: 760px; }
+
+.modalHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modalHead h2 { font-size: var(--fs-h3); }
+.modalHead p { margin-top: 2px; }
+
+.modalClose {
+  padding: var(--sp-2);
+  border-radius: var(--r-sm);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.modalClose:hover { background: var(--bg-hover); color: var(--text-heading); }
+
+.modalBody { padding: var(--sp-6); flex: 1; min-height: 0; }
+
+.modalFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-6);
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .modalRoot { padding: 0; align-items: flex-end; }
+  .modal { max-height: 92dvh; border-radius: var(--r) var(--r) 0 0; }
+  .modalFoot { flex-direction: column-reverse; }
+  .modalFoot > * { width: 100%; }
+  .pager { justify-content: center; padding: var(--sp-4); }
+}

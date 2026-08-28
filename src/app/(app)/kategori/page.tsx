@@ -1,0 +1,34 @@
+import type { Metadata } from 'next'
+import { formatNumber } from '@/lib/format'
+import { requireProfile } from '@/lib/session'
+import { getCategories, getCategoryBreakdown } from '@/lib/queries'
+import { CategoryManager } from './category-manager'
+
+export const metadata: Metadata = { title: 'Kategori' }
+
+export default async function KategoriPage() {
+  const profile = await requireProfile()
+  const [categories, usage] = await Promise.all([getCategories(), getCategoryBreakdown()])
+
+  const income = categories.filter((c) => c.type === 'pemasukan').length
+  const expense = categories.length - income
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Kategori</h1>
+          <p className="text-caption">
+            {formatNumber(income)} kategori pemasukan · {formatNumber(expense)} pengeluaran
+          </p>
+        </div>
+      </div>
+
+      <CategoryManager
+        categories={categories}
+        usage={usage}
+        canEdit={profile.role === 'admin'}
+      />
+    </div>
+  )
+}

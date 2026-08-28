@@ -1,0 +1,146 @@
+import type { Metadata } from 'next'
+import { Pagination } from '@/components/ui/pagination'
+import { formatIDR, formatNumber } from '@/lib/format'
+import { requireProfile } from '@/lib/session'
+import {
+  getAvailableYears,
+  getCategories,
+  getFilteredSummary,
+  getMembers,
+  getTransactions,
+  type TransactionFilters,
+} from '@/lib/queries'
+import type { TxType } from '@/lib/types'
+import { AddTransactionButton } from './add-transaction-button'
+import { TransactionFilters as FilterBar } from './filters'
+import { TransactionTable } from './transaction-table'
+import styles from './transaksi.module.css'
+
+export const metadata: Metadata = { title: 'Transaksi' }
+
+type Search = {
+  q?: string
+  type?: string
+  kategori?: string
+  anggota?: string
+  month?: string
+  year?: string
+  arsip?: string
+  page?: string
+}
+
+export default async function TransaksiPage({
+  searchParams,
+}: {
+  searchParams: Promise<Search>
+}) {
+  const sp = await searchParams
+  const profile = await requireProfile()
+  const canEdit = profile.role === 'admin'
+
+  const type: TxType | undefined =
+    sp.type === 'pemasukan' || sp.type === 'pengeluaran' ? sp.type : undefined
+
+  const filters: TransactionFilters = {
+    q: sp.q?.trim() || undefined,
+    type,
+    categoryId: sp.kategori || undefined,
+    memberId: sp.anggota || undefined,
+    month: sp.month || undefined,
+    year: sp.year || undefined,
+    includeArchived: sp.arsip === '1',
+    page: Number(sp.page) || 1,
+    perPage: 15,
+  }
+
+  const [result, summary, members, categories, years] = await Promise.all([
+    getTransactions(filters),
+    getFilteredSummary(filters),
+    getMembers(),
+    getCategories(),
+    getAvailableYears(),
+  ])
+
+  const filtered = Boolean(
+    filters.q || filters.type || filters.categoryId || filters.month || filters.year,
+  )
+
+  return (
+    <div className="page">
+      <div className="page-head">
+        <div>
+          <h1>Transaksi</h1>
+          <p className="text-caption">
+            {formatNumber(result.total)} catatan
+            {filters.includeArchived ? ' termasuk arsip' : ''}
+            {filtered ? ' sesuai saringan' : ''}
+          </p>
+        </div>
+
+        {canEdit ? <AddTransactionButton members={members} categories={categories} /> : null}
+      </div>
+
+      <section className="card">
+        <FilterBar
+          categories={categories}
+          years={years}
+          current={{
+            q: sp.q,
+            type: sp.type,
+            categoryId: sp.kategori,
+            month: sp.month,
+            year: sp.year,
+            archived: sp.arsip,
+          }}
+        />
+
+        {/* Angka di bawah adalah total seluruh hasil saringan, bukan total
+            halaman yang sedang dibuka — dihitung Postgres lewat RPC. */}
+        <div className={styles.resultSummary}>
+          <span className={styles.resultItem}>
+            <span className={styles.resultLabel}>Pemasukan</span>
+            <span className={`${styles.resultValue} amount-in`}>
+              {formatIDR(summary.total_income)}
+            </span>
+          </span>
+          <span className={styles.resultItem}>
+            <span className={styles.resultLabel}>Pengeluaran</span>
+            <span className={`${styles.resultValue} amount-out`}>
+              {formatIDR(summary.total_expense)}
+            </span>
+          </span>
+          <span className={styles.resultItem}>
+            <span className={styles.resultLabel}>Selisih</span>
+            <span className={styles.resultValue}>{formatIDR(summary.balance)}</span>
+          </span>
+          <span className={styles.resultItem}>
+            <span className={styles.resultLabel}>Jumlah transaksi</span>
+            <span className={styles.resultValue}>{formatNumber(summary.tx_count)}</span>
+          </span>
+        </div>
+
+        <TransactionTable
+          rows={result.rows}
+          members={members}
+          categories={categories}
+          canEdit={canEdit}
+        />
+
+        <Pagination
+          page={result.page}
+          perPage={result.perPage}
+          total={result.total}
+          basePath="/transaksi"
+          params={{
+            q: sp.q,
+            type: sp.type,
+            kategori: sp.kategori,
+            month: sp.month,
+            year: sp.year,
+            arsip: sp.arsip,
+          }}
+        />
+      </section>
+    </div>
+  )
+}

@@ -1,0 +1,42 @@
+{
+  "name": "keuangan-pemuda-jl-gede",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem pencatatan kas pemasukan dan pengeluaran Pemuda JL Gede",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "tsx scripts/apply-migrations.ts",
+    "db:seed-users": "tsx scripts/seed-users.ts",
+    "db:import": "tsx scripts/import-excel.ts",
+    "db:reconcile": "tsx scripts/reconcile.ts",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "db:check-excel": "tsx scripts/check-excel.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.5",
+    "@supabase/supabase-js": "^2.112.4",
+    "lucide-react": "^1.34.0",
+    "next": "^16.3.3",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5",
+    "dotenv": "^17.4.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.3.3",
+    "exceljs": "^4.4.0",
+    "pg": "^8.23.0",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,38 @@
+.actor { display: inline-flex; align-items: center; gap: var(--sp-2); }
+
+.diff { display: grid; gap: var(--sp-4); grid-template-columns: 1fr; }
+
+@media (min-width: 560px) {
+  .diff { grid-template-columns: 1fr 1fr; }
+}
+
+.diffPane { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.diffTitle {
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.diffBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  font-size: var(--fs-caption);
+}
+
+.diffLine { display: flex; gap: var(--sp-2); align-items: baseline; }
+
+.diffKey { color: var(--text-muted); min-width: 118px; flex-shrink: 0; }
+
+.diffValue { color: var(--text-heading); overflow-wrap: anywhere; }
+
+/* Hanya field yang benar-benar berubah yang ditandai — menyorot seluruh baris
+   membuat perubahan satu kolom tenggelam di antara belasan yang tetap. */
+.changed { background: var(--warn-soft); border-radius: var(--r-sm); padding: 0 var(--sp-1); }

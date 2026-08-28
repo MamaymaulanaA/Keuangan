@@ -1,0 +1,116 @@
+/* Baris filter. Di layar lebar semuanya sebaris; di ponsel setiap kontrol
+   memakai lebar penuh supaya area sentuhnya tetap besar — bukan versi desktop
+   yang dikecilkan. */
+.filters {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: 1fr;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+  .filters {
+    grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(120px, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+.filterActions { display: flex; gap: var(--sp-2); }
+
+.reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h-control);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+.reset:hover { background: var(--bg-hover); color: var(--text-heading); }
+
+.activeFilters {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+/* Ringkasan hasil filter. Angkanya ikut filter yang sedang aktif, sehingga
+   pengguna melihat total dari yang benar-benar sedang ditampilkan. */
+.resultSummary {
+  display: flex;
+  gap: var(--sp-6);
+  flex-wrap: wrap;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.resultItem { display: flex; flex-direction: column; gap: 2px; }
+.resultLabel { font-size: var(--fs-caption); color: var(--text-muted); }
+.resultValue { font-size: var(--fs-body-lg); font-weight: var(--fw-medium); color: var(--text-heading); }
+
+.codeCell { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+
+.noteCell {
+  max-width: 260px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.rowError,
+.formError {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--err-soft);
+  border: 1px solid var(--err-border);
+  border-radius: var(--r);
+  font-size: var(--fs-label);
+  color: var(--err);
+}
+
+.form { display: flex; flex-direction: column; gap: var(--sp-5); }
+
+.formRow { display: grid; gap: var(--sp-5); grid-template-columns: 1fr; }
+@media (min-width: 480px) {
+  .formRow { grid-template-columns: 1fr 1fr; }
+}
+
+/* Pilihan jenis transaksi. Dibuat sebagai dua kotak sejajar dan bukan
+   dropdown karena hanya ada dua nilai, dan keduanya perlu terbaca sekaligus. */
+.typeToggle { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+
+.typeOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h-control);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+.typeOption:hover { border-color: var(--n-300); color: var(--text-heading); }
+
+.typeIn { background: var(--in-soft); border-color: var(--in-border); color: var(--in); }
+.typeIn:hover { border-color: var(--in-border); color: var(--in); }
+
+.typeOut { background: var(--out-soft); border-color: var(--out-border); color: var(--out); }
+.typeOut:hover { border-color: var(--out-border); color: var(--out); }
+
+/* Fokus keyboard tetap terlihat walaupun radio aslinya disembunyikan. */
+.typeOption:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }

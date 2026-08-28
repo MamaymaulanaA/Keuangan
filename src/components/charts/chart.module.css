@@ -1,0 +1,149 @@
+/**
+ * Grafik dibangun dari elemen HTML dan CSS grid, bukan SVG ber-viewBox.
+ *
+ * Alasannya responsivitas: SVG yang diskalakan lewat viewBox ikut mengecilkan
+ * teksnya, sehingga di ponsel label sumbu menjadi tidak terbaca. Dengan batang
+ * berbasis persentase, tinggi batang menyesuaikan wadah sementara ukuran huruf
+ * tetap — persis seperti yang dibutuhkan layar kecil.
+ */
+
+.chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  height: 220px;
+  padding-left: 56px;
+}
+
+/* Garis bantu horizontal. Sangat tipis: ia penolong membaca, bukan hiasan. */
+.grid {
+  position: absolute;
+  inset: 0 0 0 56px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gridLine {
+  position: relative;
+  border-top: 1px solid var(--border);
+}
+
+.gridLabel {
+  position: absolute;
+  right: calc(100% + var(--sp-2));
+  top: -0.6em;
+  font-size: var(--fs-micro);
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.col {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+}
+
+.bar {
+  flex: 1;
+  max-width: 22px;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.barIn { background: var(--in); }
+.barOut { background: var(--out); }
+
+/* Bulan tanpa nilai tetap mendapat tempat, ditandai garis tipis di dasar —
+   supaya jeda dalam data terlihat sebagai jeda, bukan sebagai bulan hilang. */
+.barEmpty { background: var(--n-200); min-height: 2px; }
+
+.axis {
+  display: flex;
+  gap: var(--sp-2);
+  padding-left: 56px;
+}
+
+.axisLabel {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: var(--fs-micro);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* ---------------- Batang horizontal untuk rekap kategori/anggota -------- */
+.bars { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+.barsRow { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.barsHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.barsName {
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barsValue { font-size: var(--fs-label); color: var(--text-body); white-space: nowrap; }
+
+.barsTrack {
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--n-100);
+  overflow: hidden;
+}
+
+.barsFill { height: 100%; border-radius: var(--r-pill); }
+
+.barsMeta { font-size: var(--fs-caption); color: var(--text-muted); }
+
+@media (max-width: 640px) {
+  .plot { height: 180px; padding-left: 46px; }
+  .grid { inset: 0 0 0 46px; }
+  .axis { padding-left: 46px; }
+  .bar { max-width: 16px; }
+}

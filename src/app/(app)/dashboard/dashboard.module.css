@@ -1,0 +1,92 @@
+.stats {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+/* Kolom kanan sengaja lebih sempit dan tetap: kartu ringkasan di dalamnya
+   berisi daftar pendek, sementara grafik yang butuh ruang ada di kiri. */
+.split {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 1100px) {
+  .split { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+}
+
+.sideStack { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+.periodNote {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.linkMore {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--brand);
+}
+.linkMore:hover { color: var(--brand-hover); }
+
+/* Daftar transaksi terbaru: baris ringkas, bukan tabel penuh — kolom yang
+   sama sudah tersedia lengkap di halaman Transaksi. */
+.feed { display: flex; flex-direction: column; }
+
+.feedItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+.feedItem:last-child { border-bottom: none; }
+
+.feedText { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
+
+.feedTitle {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--text-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feedMeta {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feedAmount { font-size: var(--fs-body); white-space: nowrap; }
+
+.unpaidList { display: flex; flex-direction: column; }
+
+.unpaidItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+.unpaidItem:last-child { border-bottom: none; }
+
+.unpaidName {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-body);
+  color: var(--text-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
