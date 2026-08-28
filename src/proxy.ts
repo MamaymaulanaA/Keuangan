@@ -5,6 +5,7 @@ import {
   publicSupabaseConfig,
   supabaseEnvProblems,
 } from '@/lib/supabase/config'
+import { hasSessionCookie, resolveUserId } from '@/lib/supabase/claims'
 
 /**
  * Menyegarkan token sesi pada setiap permintaan, dan mengarahkan pengunjung
@@ -41,6 +42,15 @@ export async function proxy(request: NextRequest) {
     })
   }
 
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  const cookies = request.cookies.getAll()
+
+  // Tamu di halaman terbuka tidak perlu disentuhkan ke Supabase sama sekali.
+  // Ini jalur tercepat: nol panggilan jaringan sebelum halaman dirender.
+  if (isPublic && !hasSessionCookie(cookies)) {
+    return NextResponse.next({ request })
+  }
+
   let response = NextResponse.next({ request })
 
   const { url: supabaseUrl, key: supabaseKey } = publicSupabaseConfig()
@@ -62,10 +72,9 @@ export async function proxy(request: NextRequest) {
     },
   })
 
-  let user = null
+  let userId: string | null = null
   try {
-    const result = await supabase.auth.getUser()
-    user = result.data.user
+    userId = await resolveUserId(supabase, cookies)
   } catch {
     // Gangguan jaringan ke Supabase tidak boleh menjatuhkan seluruh situs.
     // Request diteruskan apa adanya; halamannya sendiri yang memanggil
@@ -73,9 +82,7 @@ export async function proxy(request: NextRequest) {
     return response
   }
 
-  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
-
-  if (!user && !isPublic) {
+  if (!userId && !isPublic) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     // Setelah masuk, pengguna dikembalikan ke halaman yang tadi dituju.
@@ -83,7 +90,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (user && pathname === '/login') {
+  if (userId && pathname === '/login') {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     url.search = ''

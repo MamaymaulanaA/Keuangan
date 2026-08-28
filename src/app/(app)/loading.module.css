@@ -1,0 +1,84 @@
+/**
+ * Kerangka muat.
+ *
+ * Bentuknya sengaja meniru tata letak halaman yang sedang dituju — judul,
+ * sebaris kartu ringkasan, lalu satu kartu besar — supaya saat isinya datang,
+ * tidak ada yang melompat. Kerangka yang bentuknya asal justru membuat
+ * perpindahan terasa lebih kasar daripada tanpa kerangka sama sekali.
+ */
+.page { display: flex; flex-direction: column; gap: var(--sp-5); }
+
+.head { display: flex; flex-direction: column; gap: var(--sp-2); }
+
+.stats {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+}
+
+.statText { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; min-width: 0; }
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--sh-card);
+}
+
+.cardHead {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.rows { display: flex; flex-direction: column; }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: none; }
+
+/* Balok abu berkilau. Kilaunya lambat dan tipis: ia penanda bahwa sesuatu
+   sedang berjalan, bukan pertunjukan. */
+.bar {
+  height: 12px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(90deg, var(--n-100) 25%, var(--n-200) 37%, var(--n-100) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.circle {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--n-100) 25%, var(--n-200) 37%, var(--n-100) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar, .circle { animation: none; }
+}

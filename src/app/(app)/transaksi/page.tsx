@@ -35,8 +35,6 @@ export default async function TransaksiPage({
   searchParams: Promise<Search>
 }) {
   const sp = await searchParams
-  const profile = await requireProfile()
-  const canEdit = profile.role === 'admin'
 
   const type: TxType | undefined =
     sp.type === 'pemasukan' || sp.type === 'pengeluaran' ? sp.type : undefined
@@ -53,13 +51,19 @@ export default async function TransaksiPage({
     perPage: 15,
   }
 
-  const [result, summary, members, categories, years] = await Promise.all([
+  // Profil ikut diminta bersamaan, bukan ditunggu lebih dulu: ia tidak
+  // dibutuhkan untuk menyusun query mana pun, jadi menunggunya hanya menambah
+  // satu perjalanan berurutan sebelum data mulai diambil.
+  const [profile, result, summary, members, categories, years] = await Promise.all([
+    requireProfile(),
     getTransactions(filters),
     getFilteredSummary(filters),
     getMembers(),
     getCategories(),
     getAvailableYears(),
   ])
+
+  const canEdit = profile.role === 'admin'
 
   const filtered = Boolean(
     filters.q || filters.type || filters.categoryId || filters.month || filters.year,

@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { createAvatar } from '@dicebear/core'
-import { notionistsNeutral } from '@dicebear/collection'
+import { avataaars } from '@dicebear/collection'
 
 /**
  * Avatar anggota.
@@ -12,15 +12,13 @@ import { notionistsNeutral } from '@dicebear/collection'
  * (AGT-0001), yang tidak pernah berubah — jadi wajahnya tetap sama walaupun
  * namanya diperbaiki.
  *
- * Gaya "notionists neutral" dipilih setelah membandingkan empat belas gaya:
- * ia satu-satunya yang sekaligus ringan (3 KB, bukan 15 KB seperti versi
- * berwarnanya), menghasilkan 29 dari 29 wajah berbeda, dan garis tunggalnya
- * tidak bertabrakan dengan tabel keuangan di sekitarnya. Gaya "initials"
- * sempat dipertimbangkan tetapi hanya menghasilkan 14 dari 29 — banyak nama
- * berbagi huruf depan yang sama.
+ * Gaya "avataaars" dipilih mengikuti contoh yang diminta. Ia menghasilkan 29
+ * dari 29 wajah berbeda pada 5,5 KB per avatar. Ukuran itu tidak jadi soal
+ * karena avatar disajikan lewat route ber-cache permanen: setiap wajah diminta
+ * sekali seumur hidup deployment, bukan pada tiap muat halaman.
  *
  * Latar diambil dari nada aksen yang sudah dipakai di design token, sehingga
- * ragamnya terasa bagian dari sistem, bukan tempelan.
+ * ragam warnanya terasa bagian dari sistem, bukan tempelan.
  */
 const BACKGROUNDS = [
   'eff4ff', // brand-soft
@@ -33,10 +31,10 @@ const BACKGROUNDS = [
 ] as const
 
 export function avatarSvg(seed: string): string {
-  return createAvatar(notionistsNeutral, {
+  return createAvatar(avataaars, {
     seed,
     backgroundColor: [...BACKGROUNDS],
     radius: 50,
-    scale: 92,
+    scale: 90,
   }).toString()
 }

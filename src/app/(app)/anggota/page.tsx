@@ -8,8 +8,10 @@ import { MemberManager } from './member-manager'
 export const metadata: Metadata = { title: 'Anggota' }
 
 export default async function AnggotaPage() {
-  const profile = await requireProfile()
-  const [members, positions, contributions] = await Promise.all([
+  // Profil diminta bersamaan dengan datanya; ia hanya menentukan apakah tombol
+  // ubah ditampilkan, bukan data mana yang diambil.
+  const [profile, members, positions, contributions] = await Promise.all([
+    requireProfile(),
     getMembers(),
     getPositions(),
     getMemberContributions(),

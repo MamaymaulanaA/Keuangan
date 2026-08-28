@@ -1,8 +1,10 @@
 import 'server-only'
 
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { resolveUserId } from '@/lib/supabase/claims'
 import type { Profile } from '@/lib/types'
 
 /**
@@ -11,19 +13,22 @@ import type { Profile } from '@/lib/types'
  * Dibungkus cache() supaya satu render halaman hanya sekali menanyakannya ke
  * Supabase, walaupun layout, sidebar, dan halaman sama-sama memerlukannya.
  *
- * Memakai getUser(), bukan getSession(): getUser() memverifikasi token ke
- * server auth, sedangkan getSession() hanya membaca cookie yang bisa dipalsukan.
+ * Tokennya diverifikasi, bukan sekadar dibaca: resolveUserId() memeriksa
+ * tanda tangannya secara kriptografis. Yang dihindari hanyalah panggilan
+ * jaringan yang tidak perlu, bukan pemeriksaannya — cookie yang dipalsukan
+ * tetap ditolak, dan Row Level Security memeriksanya sekali lagi di Postgres.
  */
 export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient()
+  const cookieStore = await cookies()
 
-  const { data: auth } = await supabase.auth.getUser()
-  if (!auth.user) return null
+  const userId = await resolveUserId(supabase, cookieStore.getAll())
+  if (!userId) return null
 
   const { data } = await supabase
     .from('profiles')
     .select('id, username, full_name, role')
-    .eq('id', auth.user.id)
+    .eq('id', userId)
     .maybeSingle()
 
   return (data as Profile | null) ?? null

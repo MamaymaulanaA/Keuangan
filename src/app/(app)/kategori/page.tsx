@@ -7,8 +7,11 @@ import { CategoryManager } from './category-manager'
 export const metadata: Metadata = { title: 'Kategori' }
 
 export default async function KategoriPage() {
-  const profile = await requireProfile()
-  const [categories, usage] = await Promise.all([getCategories(), getCategoryBreakdown()])
+  const [profile, categories, usage] = await Promise.all([
+    requireProfile(),
+    getCategories(),
+    getCategoryBreakdown(),
+  ])
 
   const income = categories.filter((c) => c.type === 'pemasukan').length
   const expense = categories.length - income
