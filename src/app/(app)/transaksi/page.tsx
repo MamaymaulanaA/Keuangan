@@ -3,7 +3,7 @@ import { ArrowDownLeft, ArrowUpRight, Receipt, Wallet } from 'lucide-react'
 import { Pagination } from '@/components/ui/pagination'
 import { StatCard } from '@/components/ui/stat-card'
 import { formatIDR, formatNumber } from '@/lib/format'
-import { requireProfile } from '@/lib/session'
+import { getCurrentProfile } from '@/lib/session'
 import {
   getAvailableYears,
   getCategories,
@@ -55,16 +55,23 @@ export default async function TransaksiPage({
   // Profil ikut diminta bersamaan, bukan ditunggu lebih dulu: ia tidak
   // dibutuhkan untuk menyusun query mana pun, jadi menunggunya hanya menambah
   // satu perjalanan berurutan sebelum data mulai diambil.
-  const [profile, result, summary, members, categories, years] = await Promise.all([
-    requireProfile(),
+  //
+  // Halaman ini terbuka untuk umum, jadi profilnya boleh kosong. Yang
+  // membedakan hanya canEdit — komponen, query, dan angkanya sama persis.
+  const [profile, result, summary, categories, years] = await Promise.all([
+    getCurrentProfile(),
     getTransactions(filters),
     getFilteredSummary(filters),
-    getMembers(),
     getCategories(),
     getAvailableYears(),
   ])
 
-  const canEdit = profile.role === 'admin'
+  const canEdit = profile?.role === 'admin'
+
+  // Daftar anggota hanya dipakai form tambah dan ubah. Pengunjung publik tidak
+  // punya keduanya, dan tabel members menyimpan nomor telepon yang memang
+  // tertutup untuknya — jadi ia tidak diminta sama sekali.
+  const members = canEdit ? await getMembers() : []
 
   const filtered = Boolean(
     filters.q || filters.type || filters.categoryId || filters.month || filters.year,

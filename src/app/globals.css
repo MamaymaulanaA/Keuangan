@@ -708,7 +708,10 @@ h3 { font-size: var(--fs-h3); }
 .stat-grid {
   display: grid;
   gap: var(--sp-4);
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  /* 240px, bukan 210px: kartu harus cukup lebar untuk memuat satu angka rupiah
+     penuh beserta chip ikonnya dalam satu baris. Pada 210px, "Rp 1.411.000"
+     tidak muat dan terpaksa pindah baris. */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
 /* Anak grid secara bawaan tidak boleh menyempit di bawah lebar isinya. Sebuah

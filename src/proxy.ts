@@ -22,7 +22,22 @@ import { hasSessionCookie, resolveUserId } from '@/lib/supabase/claims'
  * seluruh situs membalas 500 tanpa keterangan — termasuk halaman login, dan
  * termasuk halaman yang seharusnya menjelaskan apa yang salah.
  */
-const PUBLIC_PATHS = ['/login', '/auth', '/api/health', '/api/avatar']
+/**
+ * Jalur yang tidak mengarahkan tamu ke /login.
+ *
+ * Dashboard, Transaksi, dan Laporan sengaja terbuka: isinya catatan kas yang
+ * memang dimaksudkan untuk dibaca warga. Anggota, Kategori, dan Jejak Audit
+ * TIDAK ada di sini, sehingga tetap meminta login seperti sebelumnya.
+ */
+const PUBLIC_PATHS = [
+  '/login',
+  '/auth',
+  '/api/health',
+  '/api/avatar',
+  '/dashboard',
+  '/transaksi',
+  '/laporan',
+]
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl

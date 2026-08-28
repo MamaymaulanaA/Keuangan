@@ -7,6 +7,7 @@ import {
   ChevronDown,
   FileBarChart,
   LayoutDashboard,
+  LogIn,
   LogOut,
   Menu,
   ReceiptText,
@@ -21,20 +22,32 @@ import { MemberAvatar } from '@/components/ui/member-avatar'
 import type { Profile } from '@/lib/types'
 import styles from './shell.module.css'
 
+/**
+ * Menu, beserta siapa yang boleh melihatnya.
+ *
+ *   publik — terbuka tanpa login
+ *   masuk  — perlu sesi apa pun
+ *   admin  — hanya administrator
+ *
+ * Ini semata soal apa yang tampil di layar. Yang benar-benar menjaga adalah
+ * halamannya sendiri (requireProfile) dan Row Level Security di Postgres —
+ * menghapus item dari daftar ini tidak menutup apa pun.
+ */
 const NAV = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, adminOnly: false },
-  { href: '/transaksi', label: 'Transaksi', icon: ReceiptText, adminOnly: false },
-  { href: '/anggota', label: 'Anggota', icon: Users, adminOnly: false },
-  { href: '/kategori', label: 'Kategori', icon: Tags, adminOnly: false },
-  { href: '/laporan', label: 'Laporan', icon: FileBarChart, adminOnly: false },
-  { href: '/audit', label: 'Jejak Audit', icon: ScrollText, adminOnly: true },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, akses: 'publik' },
+  { href: '/transaksi', label: 'Transaksi', icon: ReceiptText, akses: 'publik' },
+  { href: '/laporan', label: 'Laporan', icon: FileBarChart, akses: 'publik' },
+  { href: '/anggota', label: 'Anggota', icon: Users, akses: 'masuk' },
+  { href: '/kategori', label: 'Kategori', icon: Tags, akses: 'masuk' },
+  { href: '/audit', label: 'Jejak Audit', icon: ScrollText, akses: 'admin' },
 ] as const
 
 export function AppShell({
   profile,
   children,
 }: {
-  profile: Profile
+  /** null berarti pengunjung tanpa login. */
+  profile: Profile | null
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -67,7 +80,11 @@ export function AppShell({
     }
   }, [])
 
-  const menu = NAV.filter((item) => !item.adminOnly || profile.role === 'admin')
+  const menu = NAV.filter((item) => {
+    if (item.akses === 'publik') return true
+    if (!profile) return false
+    return item.akses !== 'admin' || profile.role === 'admin'
+  })
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
@@ -117,12 +134,19 @@ export function AppShell({
         </nav>
 
         <div className={styles.sidebarFoot}>
-          <form action={signOut}>
-            <button className={`${styles.navItem} ${styles.navItemDanger}`} type="submit">
-              <LogOut size={17} strokeWidth={1.9} />
-              <span>Keluar</span>
-            </button>
-          </form>
+          {profile ? (
+            <form action={signOut}>
+              <button className={`${styles.navItem} ${styles.navItemDanger}`} type="submit">
+                <LogOut size={17} strokeWidth={1.9} />
+                <span>Keluar</span>
+              </button>
+            </form>
+          ) : (
+            <Link className={styles.navItem} href="/login">
+              <LogIn size={17} strokeWidth={1.9} />
+              <span>Login Admin</span>
+            </Link>
+          )}
         </div>
       </aside>
 
@@ -138,51 +162,59 @@ export function AppShell({
           </button>
 
           <div className={styles.topbarActions}>
-            <div className={styles.userMenu} ref={menuRef}>
-              <button
-                className={styles.userTrigger}
-                type="button"
-                aria-expanded={menuOpen}
-                aria-haspopup="true"
-                onClick={() => setMenuOpen((v) => !v)}
-              >
-                <MemberAvatar seed={profile.username} name={profile.full_name} size={28} />
-                <span className={styles.userMeta}>
-                  <span className={styles.userName}>{profile.full_name}</span>
-                  <span className={styles.userRole}>
-                    {profile.role === 'admin' ? 'Administrator' : 'Anggota'}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={`${styles.caret} ${menuOpen ? styles.caretOpen : ''}`}
-                  size={16}
-                />
-              </button>
-
-              {menuOpen ? (
-                <div className={styles.userPanel}>
-                  <div className={styles.userPanelHead}>
-                    <MemberAvatar seed={profile.username} name={profile.full_name} size={32} />
-                    <span className={styles.userPanelId}>
-                      <strong>{profile.full_name}</strong>
-                      <small>@{profile.username}</small>
+            {profile ? (
+              <div className={styles.userMenu} ref={menuRef}>
+                <button
+                  className={styles.userTrigger}
+                  type="button"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="true"
+                  onClick={() => setMenuOpen((v) => !v)}
+                >
+                  <MemberAvatar seed={profile.username} name={profile.full_name} size={28} />
+                  <span className={styles.userMeta}>
+                    <span className={styles.userName}>{profile.full_name}</span>
+                    <span className={styles.userRole}>
+                      {profile.role === 'admin' ? 'Administrator' : 'Anggota'}
                     </span>
+                  </span>
+                  <ChevronDown
+                    className={`${styles.caret} ${menuOpen ? styles.caretOpen : ''}`}
+                    size={16}
+                  />
+                </button>
+
+                {menuOpen ? (
+                  <div className={styles.userPanel}>
+                    <div className={styles.userPanelHead}>
+                      <MemberAvatar seed={profile.username} name={profile.full_name} size={32} />
+                      <span className={styles.userPanelId}>
+                        <strong>{profile.full_name}</strong>
+                        <small>@{profile.username}</small>
+                      </span>
+                    </div>
+
+                    <hr className="divider" />
+
+                    <form action={signOut}>
+                      <button
+                        className={`${styles.userAction} ${styles.userActionDanger}`}
+                        type="submit"
+                      >
+                        <LogOut size={17} />
+                        Keluar
+                      </button>
+                    </form>
                   </div>
-
-                  <hr className="divider" />
-
-                  <form action={signOut}>
-                    <button
-                      className={`${styles.userAction} ${styles.userActionDanger}`}
-                      type="submit"
-                    >
-                      <LogOut size={17} />
-                      Keluar
-                    </button>
-                  </form>
-                </div>
-              ) : null}
-            </div>
+                ) : null}
+              </div>
+            ) : (
+              /* Tamu: satu jalan masuk, tanpa menu profil yang tidak punya isi. */
+              <Link className="btn btn-secondary btn-sm" href="/login">
+                <LogIn size={16} />
+                Login Admin
+              </Link>
+            )}
           </div>
         </header>
 

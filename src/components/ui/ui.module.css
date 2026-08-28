@@ -33,7 +33,12 @@
   color: var(--text-heading);
   letter-spacing: var(--tracking-tight);
   line-height: 1.3;
-  overflow-wrap: anywhere;
+  /* Angka TIDAK boleh patah di tengah digit. Dengan overflow-wrap: anywhere,
+     "Rp 1.411.000" bisa terbelah menjadi "Rp 1.411.00" dan "0" — dan pada
+     catatan uang, angka yang patah bisa terbaca sebagai jumlah yang lain.
+     Nilai bawaan hanya memutus pada spasi, jadi paling buruk ia pindah baris
+     setelah "Rp". */
+  overflow-wrap: normal;
 }
 
 .statLabel {
