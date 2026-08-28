@@ -1,6 +1,7 @@
 import 'server-only'
 
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { publicSupabaseConfig } from './config'
 
 /**
  * Klien service role.
@@ -20,7 +21,7 @@ export function createAdminClient() {
     throw new Error('SUPABASE_SERVICE_ROLE_KEY belum diatur di environment server.')
   }
 
-  return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
+  return createSupabaseClient(publicSupabaseConfig().url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
 }

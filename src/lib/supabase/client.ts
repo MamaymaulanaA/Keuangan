@@ -1,6 +1,7 @@
 'use client'
 
 import { createBrowserClient } from '@supabase/ssr'
+import { publicSupabaseConfig } from './config'
 
 /**
  * Klien Supabase untuk browser.
@@ -11,8 +12,6 @@ import { createBrowserClient } from '@supabase/ssr'
  * yang memeriksa peran pemanggil di sisi Postgres.
  */
 export function createClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-  )
+  const { url, key } = publicSupabaseConfig()
+  return createBrowserClient(url, key)
 }
