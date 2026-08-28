@@ -1,18 +1,11 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import {
-  Archive,
-  ArchiveRestore,
-  ArrowDownLeft,
-  ArrowUpRight,
-  LoaderCircle,
-  Pencil,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react'
+import { Archive, ArchiveRestore, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
+import { MemberAvatar } from '@/components/ui/member-avatar'
+import { Receipt } from 'lucide-react'
 import { formatDate, formatIDR, formatMonth } from '@/lib/format'
 import type { Category, Member, Transaction } from '@/lib/types'
 import { removeTransaction, setArchived, type ActionState } from './actions'
@@ -62,14 +55,13 @@ export function TransactionTable({
         </p>
       ) : null}
 
-      <div className="table-wrap">
+      <div className="table-wrap as-cards">
         <table className="table">
           <thead>
             <tr>
-              <th>Kode</th>
+              <th>Anggota</th>
               <th>Tanggal</th>
               <th>Periode</th>
-              <th>Anggota</th>
               <th>Kategori</th>
               <th>Keterangan</th>
               <th className="cell-num">Nominal</th>
@@ -79,31 +71,41 @@ export function TransactionTable({
           <tbody>
             {rows.map((t) => (
               <tr key={t.id} className={t.archived_at ? 'is-archived' : undefined}>
+                {/* Kolom pertama menampilkan orangnya, bukan ikon panah: arah
+                    uang sudah terbaca dari warna dan tanda +/- pada nominal,
+                    sehingga panah hanya mengulang hal yang sama. */}
                 <td className="cell-strong">
-                  <span className={styles.codeCell}>
-                    <span
-                      className={`icon-chip icon-chip-sm ${
-                        t.type === 'pemasukan' ? 'tone-in' : 'tone-out'
-                      }`}
-                    >
-                      {t.type === 'pemasukan' ? (
-                        <ArrowDownLeft size={14} />
-                      ) : (
-                        <ArrowUpRight size={14} />
-                      )}
+                  <span className={styles.personCell}>
+                    {t.members ? (
+                      <MemberAvatar
+                        seed={t.members.code}
+                        name={t.members.full_name}
+                        size={32}
+                      />
+                    ) : (
+                      <span className="icon-chip icon-chip-sm tone-out">
+                        <Receipt size={14} />
+                      </span>
+                    )}
+                    <span className={styles.personText}>
+                      <span>{t.members?.full_name ?? t.categories?.name ?? 'Pengeluaran'}</span>
+                      <span className="text-caption">{t.code}</span>
                     </span>
-                    {t.code}
                   </span>
                 </td>
-                <td>{formatDate(t.occurred_on)}</td>
-                <td>{formatMonth(t.period_month)}</td>
-                <td>{t.members?.full_name ?? <span className="text-muted">—</span>}</td>
-                <td>{t.categories?.name ?? '—'}</td>
-                <td className={styles.noteCell}>
-                  {t.note ?? <span className="text-muted">—</span>}
-                  {t.archived_at ? <span className="badge tone-neutral">Diarsipkan</span> : null}
+                <td data-label="Tanggal">{formatDate(t.occurred_on)}</td>
+                <td data-label="Periode">{formatMonth(t.period_month)}</td>
+                <td data-label="Kategori">{t.categories?.name ?? '—'}</td>
+                <td data-label="Keterangan" className={styles.noteCell}>
+                  <span className={styles.noteInner}>
+                    {t.note ?? <span className="text-muted">—</span>}
+                    {t.archived_at ? <span className="badge tone-neutral">Diarsipkan</span> : null}
+                  </span>
                 </td>
-                <td className={`cell-num ${t.type === 'pemasukan' ? 'amount-in' : 'amount-out'}`}>
+                <td
+                  data-label="Nominal"
+                  className={`cell-num ${t.type === 'pemasukan' ? 'amount-in' : 'amount-out'}`}
+                >
                   {t.type === 'pemasukan' ? '+' : '−'} {formatIDR(t.amount)}
                 </td>
                 {canEdit ? (

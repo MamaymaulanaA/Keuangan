@@ -1,20 +1,13 @@
 'use client'
 
-import { useActionState, useEffect, useState, useTransition } from 'react'
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  LoaderCircle,
-  Pencil,
-  Plus,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react'
+import { useState, useTransition } from 'react'
+import { ArrowDownLeft, ArrowUpRight, LoaderCircle, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
 import { formatIDR, formatNumber } from '@/lib/format'
 import type { Category, CategoryBreakdown } from '@/lib/types'
-import { IDLE, removeCategory, saveCategory, type ActionState } from './actions'
+import { removeCategory } from './actions'
+import { CategoryDialog } from './category-dialog'
 import styles from './kategori.module.css'
 
 export function CategoryManager({
@@ -27,7 +20,6 @@ export function CategoryManager({
   canEdit: boolean
 }) {
   const [editing, setEditing] = useState<Category | null>(null)
-  const [creating, setCreating] = useState(false)
   const [confirming, setConfirming] = useState<Category | null>(null)
   const [rowError, setRowError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
@@ -46,13 +38,6 @@ export function CategoryManager({
 
   return (
     <>
-      {canEdit ? (
-        <button className="btn btn-primary" type="button" onClick={() => setCreating(true)}>
-          <Plus size={16} />
-          Tambah kategori
-        </button>
-      ) : null}
-
       <section className="card">
         {rowError ? (
           <p className={styles.rowError} role="alert">
@@ -64,7 +49,7 @@ export function CategoryManager({
         {categories.length === 0 ? (
           <EmptyState title="Belum ada kategori" />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap as-cards">
             <table className="table">
               <thead>
                 <tr>
@@ -82,7 +67,7 @@ export function CategoryManager({
                   return (
                     <tr key={c.id}>
                       <td className="cell-strong">{c.name}</td>
-                      <td>
+                      <td data-label="Jenis">
                         <span
                           className={`badge ${c.type === 'pemasukan' ? 'tone-in' : 'tone-out'}`}
                         >
@@ -94,13 +79,15 @@ export function CategoryManager({
                           {c.type === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran'}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Status">
                         <span className={`badge ${c.is_active ? 'tone-brand' : 'tone-neutral'}`}>
                           {c.is_active ? 'Aktif' : 'Nonaktif'}
                         </span>
                       </td>
-                      <td className="cell-num">{formatNumber(used?.tx_count ?? 0)}</td>
-                      <td className="cell-num">{formatIDR(used?.total ?? 0)}</td>
+                      <td data-label="Dipakai" className="cell-num">
+                        {formatNumber(used?.tx_count ?? 0)}
+                      </td>
+                      <td data-label="Total" className="cell-num">{formatIDR(used?.total ?? 0)}</td>
                       {canEdit ? (
                         <td>
                           <div className="cell-actions">
@@ -133,12 +120,10 @@ export function CategoryManager({
       </section>
 
       <CategoryDialog
-        open={creating || editing !== null}
+        key={editing?.id ?? 'idle'}
+        open={editing !== null}
         category={editing}
-        onClose={() => {
-          setCreating(false)
-          setEditing(null)
-        }}
+        onClose={() => setEditing(null)}
       />
 
       <Modal
@@ -165,95 +150,5 @@ export function CategoryManager({
         </p>
       </Modal>
     </>
-  )
-}
-
-function CategoryDialog({
-  open,
-  category,
-  onClose,
-}: {
-  open: boolean
-  category: Category | null
-  onClose: () => void
-}) {
-  const [state, formAction, isPending] = useActionState<ActionState, FormData>(saveCategory, IDLE)
-
-  useEffect(() => {
-    if (state.ok) onClose()
-  }, [state.ok, onClose])
-
-  return (
-    <Modal
-      open={open}
-      title={category ? `Ubah ${category.name}` : 'Tambah kategori'}
-      subtitle={
-        category
-          ? 'Jenis kategori tidak bisa diubah karena transaksi lama sudah terikat padanya.'
-          : undefined
-      }
-      size="sm"
-      onClose={onClose}
-      footer={
-        <>
-          <button className="btn btn-secondary" type="button" onClick={onClose} disabled={isPending}>
-            Batal
-          </button>
-          <button className="btn btn-primary" type="submit" form="cat-form" disabled={isPending}>
-            {isPending ? <LoaderCircle size={16} className="spin" /> : null}
-            {isPending ? 'Menyimpan…' : 'Simpan'}
-          </button>
-        </>
-      }
-    >
-      <form id="cat-form" action={formAction} className={styles.form} key={category?.id ?? 'baru'}>
-        {category ? <input type="hidden" name="id" value={category.id} /> : null}
-
-        {state.error ? (
-          <p className={styles.rowError} role="alert">
-            <TriangleAlert size={15} />
-            {state.error}
-          </p>
-        ) : null}
-
-        <div className="field">
-          <label className="field-label" htmlFor="name">
-            Nama kategori
-          </label>
-          <input
-            id="name"
-            name="name"
-            className="input"
-            type="text"
-            defaultValue={category?.name ?? ''}
-            placeholder="Contoh: Iuran Bulanan"
-            required
-            maxLength={80}
-          />
-        </div>
-
-        {category ? (
-          <label className={styles.check}>
-            <input type="checkbox" name="is_active" defaultChecked={category.is_active} />
-            <span>
-              Aktif
-              <span className="field-hint">
-                Kategori nonaktif tetap tampil di transaksi lama, tetapi tidak bisa dipilih lagi.
-              </span>
-            </span>
-          </label>
-        ) : (
-          <div className="field">
-            <label className="field-label" htmlFor="type">
-              Jenis
-            </label>
-            <select id="type" name="type" className="select" defaultValue="pemasukan" required>
-              <option value="pemasukan">Pemasukan</option>
-              <option value="pengeluaran">Pengeluaran</option>
-            </select>
-          </div>
-        )}
-      </form>
-    </Modal>
   )
 }

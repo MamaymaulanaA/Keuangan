@@ -18,11 +18,15 @@ export function MemberManager({
   positions,
   contributions,
   canEdit,
+  filters,
 }: {
   members: Member[]
   positions: Position[]
   contributions: MemberContribution[]
   canEdit: boolean
+  /** Baris saringan dirender di halaman lalu dititipkan ke sini, supaya ia
+   *  berada di dalam kartu yang sama dengan tabelnya — seperti di Transaksi. */
+  filters?: React.ReactNode
 }) {
   const [editing, setEditing] = useState<Member | null>(null)
   const [confirming, setConfirming] = useState<Member | null>(null)
@@ -45,6 +49,8 @@ export function MemberManager({
   return (
     <>
       <section className="card">
+        {filters}
+
         {rowError ? (
           <p className={styles.rowError} role="alert">
             <TriangleAlert size={15} />
@@ -53,9 +59,12 @@ export function MemberManager({
         ) : null}
 
         {rows.length === 0 ? (
-          <EmptyState title="Belum ada anggota" />
+          <EmptyState
+            title="Tidak ada anggota yang cocok"
+            description="Ubah kata kunci atau status untuk melihat anggota lain."
+          />
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap as-cards">
             <table className="table">
               <thead>
                 <tr>
@@ -81,17 +90,21 @@ export function MemberManager({
                         </span>
                       </span>
                     </td>
-                    <td>{m.positions?.name ?? '—'}</td>
-                    <td>{m.phone ?? <span className="text-muted">—</span>}</td>
-                    <td>{formatDate(m.joined_on)}</td>
-                    <td>
+                    <td data-label="Jabatan">{m.positions?.name ?? '—'}</td>
+                    <td data-label="No. HP">{m.phone ?? <span className="text-muted">—</span>}</td>
+                    <td data-label="Bergabung">{formatDate(m.joined_on)}</td>
+                    <td data-label="Status">
                       <span className={`badge ${m.status === 'Aktif' ? 'tone-in' : 'tone-neutral'}`}>
                         <span className="badge-dot" />
                         {m.status}
                       </span>
                     </td>
-                    <td className="cell-num">{formatIDR(m.contribution?.total ?? 0)}</td>
-                    <td className="cell-num">{formatNumber(m.contribution?.tx_count ?? 0)}</td>
+                    <td data-label="Total iuran" className="cell-num">
+                      {formatIDR(m.contribution?.total ?? 0)}
+                    </td>
+                    <td data-label="Setoran" className="cell-num">
+                      {formatNumber(m.contribution?.tx_count ?? 0)}
+                    </td>
                     {canEdit ? (
                       <td>
                         <div className="cell-actions">

@@ -10,6 +10,7 @@ import {
   UserX,
   Wallet,
 } from 'lucide-react'
+
 import { MonthlyChart } from '@/components/charts/monthly-chart'
 import { BarList } from '@/components/charts/bar-list'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -179,9 +180,15 @@ export default async function DashboardPage() {
           <div className={styles.feed}>
             {recent.rows.map((t) => (
               <div key={t.id} className={styles.feedItem}>
-                <span className={`icon-chip ${t.type === 'pemasukan' ? 'tone-in' : 'tone-out'}`}>
-                  {t.type === 'pemasukan' ? <ArrowDownLeft size={16} /> : <ArrowUpRight size={16} />}
-                </span>
+                {/* Wajah orangnya, bukan panah arah: arah uang sudah terbaca
+                    dari warna dan tanda +/- pada nominal di kanan. */}
+                {t.members ? (
+                  <MemberAvatar seed={t.members.code} name={t.members.full_name} size={34} />
+                ) : (
+                  <span className="icon-chip tone-out">
+                    <Receipt size={16} />
+                  </span>
+                )}
 
                 <span className={styles.feedText}>
                   <span className={styles.feedTitle}>

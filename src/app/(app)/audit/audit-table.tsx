@@ -40,7 +40,7 @@ export function AuditTable({ rows }: { rows: AuditLog[] }) {
 
   return (
     <>
-      <div className="table-wrap">
+      <div className="table-wrap as-cards">
         <table className="table">
           <thead>
             <tr>
@@ -58,14 +58,14 @@ export function AuditTable({ rows }: { rows: AuditLog[] }) {
               return (
                 <tr key={log.id}>
                   <td className="cell-strong">{formatDateTime(log.created_at)}</td>
-                  <td>
+                  <td data-label="Aksi">
                     <span className={`badge ${action.tone}`}>{action.text}</span>
                   </td>
-                  <td>
+                  <td data-label="Objek">
                     {ENTITY_LABEL[log.entity] ?? log.entity}
                     {subject ? <span className="text-muted"> · {subject}</span> : null}
                   </td>
-                  <td>
+                  <td data-label="Oleh">
                     <span className={styles.actor}>
                       <MemberAvatar seed={log.actor_name} name={log.actor_name} size={26} />
                       {log.actor_name}

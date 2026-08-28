@@ -520,6 +520,74 @@ h3 { font-size: var(--fs-h3); }
 .table tbody tr.is-archived td { color: var(--text-faint); }
 .table tbody tr.is-archived .cell-strong { color: var(--text-muted); }
 
+/* ---------------------------------------------------------------
+   Tabel yang berubah menjadi kartu di layar sempit.
+
+   Di layar lebar, tabel adalah bentuk yang benar untuk data uang: kolom
+   nominal berbaris lurus sehingga besar-kecilnya bisa dibandingkan sekali
+   lihat. Di layar ponsel bentuk itu justru memaksa geser ke samping, dan
+   angka yang harus digeser tidak bisa dibandingkan sama sekali.
+
+   Markupnya tetap satu tabel — tidak ada baris yang dirender dua kali. Yang
+   berubah hanya tampilannya, dan nama kolomnya dimunculkan kembali dari
+   atribut data-label supaya setiap nilai tetap punya keterangan.
+   --------------------------------------------------------------- */
+@media (max-width: 899px) {
+  .table-wrap.as-cards { overflow-x: visible; }
+
+  .as-cards .table { min-width: 0; }
+
+  .as-cards thead { display: none; }
+
+  .as-cards tbody,
+  .as-cards tr,
+  .as-cards td { display: block; width: 100%; }
+
+  .as-cards tbody tr {
+    margin: var(--sp-4);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .as-cards tbody tr:hover { background: transparent; }
+
+  .as-cards tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    padding: var(--sp-2) var(--sp-4);
+    border-bottom: none;
+    text-align: right;
+  }
+
+  .as-cards tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+    text-align: left;
+  }
+
+  /* Baris pertama jadi kepala kartu: tanpa label, rata kiri, diberi alas. */
+  .as-cards tbody td:first-child {
+    justify-content: flex-start;
+    padding: var(--sp-3) var(--sp-4);
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .as-cards tbody td:first-child::before { content: none; }
+
+  .as-cards tbody td:last-child {
+    padding: var(--sp-3) var(--sp-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .as-cards .cell-num { text-align: right; }
+  .as-cards .cell-actions { justify-content: flex-end; width: 100%; }
+}
+
 /* ===============================================================
    9. Avatar & titik status
    =============================================================== */
@@ -571,6 +639,60 @@ h3 { font-size: var(--fs-h3); }
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 
 .control-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------
+   Baris saringan.
+
+   Dipakai bersama oleh halaman Transaksi dan Anggota. Ditaruh di sini, bukan
+   di modul masing-masing, supaya keduanya tidak bisa perlahan melenceng satu
+   sama lain — dua salinan gaya yang sama selalu berakhir berbeda.
+
+   Di layar lebar semuanya sebaris; di ponsel setiap kontrol memakai lebar
+   penuh agar area sentuhnya tetap besar.
+   --------------------------------------------------------------- */
+.filter-bar {
+  display: grid;
+  gap: var(--sp-3);
+  grid-template-columns: 1fr;
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+}
+
+@media (min-width: 720px) {
+  .filter-bar { align-items: end; }
+  .filter-bar-3 { grid-template-columns: minmax(200px, 2fr) minmax(140px, 1fr) auto; }
+  .filter-bar-5 {
+    grid-template-columns: minmax(180px, 1.6fr) repeat(3, minmax(120px, 1fr)) auto;
+  }
+}
+
+.filter-actions { display: flex; gap: var(--sp-2); }
+
+.filter-reset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: var(--h-control);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.filter-reset:hover { background: var(--bg-hover); color: var(--text-heading); }
+
+/* Deretan chip penyaring di bawah baris kontrol. */
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-3) var(--sp-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
 
 .divider { height: 1px; background: var(--border); border: none; }
 

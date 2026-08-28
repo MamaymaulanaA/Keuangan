@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { formatNumber } from '@/lib/format'
 import { requireProfile } from '@/lib/session'
 import { getCategories, getCategoryBreakdown } from '@/lib/queries'
+import { AddCategoryButton } from './add-category-button'
 import { CategoryManager } from './category-manager'
 
 export const metadata: Metadata = { title: 'Kategori' }
@@ -25,6 +26,8 @@ export default async function KategoriPage() {
             {formatNumber(income)} kategori pemasukan · {formatNumber(expense)} pengeluaran
           </p>
         </div>
+
+        {profile.role === 'admin' ? <AddCategoryButton /> : null}
       </div>
 
       <CategoryManager

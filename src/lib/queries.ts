@@ -8,6 +8,7 @@ import type {
   FinanceSummary,
   Member,
   MemberContribution,
+  MemberStatus,
   MonthlyPoint,
   Position,
   Transaction,
@@ -193,12 +194,30 @@ export async function getTransaction(id: string): Promise<Transaction | null> {
   return (data as unknown as Transaction | null) ?? null
 }
 
-export async function getMembers(): Promise<Member[]> {
+export type MemberFilters = { q?: string; status?: MemberStatus }
+
+export async function getMembers(filters: MemberFilters = {}): Promise<Member[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('members')
     .select('id, code, full_name, phone, position_id, status, joined_on, positions(id, name)')
-    .order('code')
+
+  if (filters.status) query = query.eq('status', filters.status)
+
+  // Pencarian menyentuh nama, kode, dan nomor telepon — tiga hal yang wajar
+  // dipakai orang untuk mencari seseorang. Karakter yang punya arti khusus di
+  // PostgREST dibuang lebih dulu supaya kata kunci tidak bisa mengubah
+  // bentuk filternya.
+  if (filters.q) {
+    const term = filters.q.replace(/[%,().*"]/g, ' ').trim()
+    if (term) {
+      query = query.or(
+        `full_name.ilike.%${term}%,code.ilike.%${term}%,phone.ilike.%${term}%`,
+      )
+    }
+  }
+
+  const { data, error } = await query.order('code')
   if (error) fail('Daftar anggota', error.message)
   return (data ?? []) as unknown as Member[]
 }

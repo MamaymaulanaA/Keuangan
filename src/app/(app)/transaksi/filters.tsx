@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { Search, X } from 'lucide-react'
 import { MONTHS } from '@/lib/format'
 import type { Category } from '@/lib/types'
-import styles from './transaksi.module.css'
 
 /**
  * Filter berupa form GET biasa.
@@ -41,7 +40,7 @@ export function TransactionFilters({
 
   return (
     <>
-      <form ref={formRef} className={styles.filters} action="/transaksi" method="get">
+      <form ref={formRef} className="filter-bar filter-bar-5" action="/transaksi" method="get">
         <div className="field">
           <label className="field-label" htmlFor="q">
             Cari
@@ -116,12 +115,12 @@ export function TransactionFilters({
           </select>
         </div>
 
-        <div className={styles.filterActions}>
+        <div className="filter-actions">
           <button className="btn btn-secondary" type="submit">
             Terapkan
           </button>
           {hasFilter ? (
-            <Link className={styles.reset} href="/transaksi">
+            <Link className="filter-reset" href="/transaksi">
               <X size={15} />
               Reset
             </Link>
@@ -134,7 +133,7 @@ export function TransactionFilters({
         <input type="hidden" name="arsip" value={current.archived ?? ''} />
       </form>
 
-      <div className={styles.activeFilters}>
+      <div className="filter-chips">
         <span className="text-caption">Kategori:</span>
         <FilterChip href={hrefWith(current, { kategori: '' })} active={!current.categoryId}>
           Semua
